@@ -8,7 +8,7 @@ config({path:resolve(process.cwd(),'../.env')});
 test.beforeEach(async()=>{await new Promise(concluir=>setTimeout(concluir,15000));});
 test('catálogo oficial e chave de retorno atualizam a taxa e respeitam a loja',async({page,playwright})=>{
   const sufixo=randomBytes(4).toString('hex'),senha=randomBytes(20).toString('hex'),email=`retorno.${sufixo}@teste.local`;
-  const administrador=await playwright.request.newContext({baseURL:'http://localhost:3002'});
+  const administrador=await playwright.request.newContext({baseURL:process.env.WEB_URL ?? 'http://localhost:3002'});
   try{
     expect((await administrador.post('/api/autenticacao/entrar',{data:{eml_usr:process.env.ADMIN_EMAIL,senha:process.env.ADMIN_SENHA}})).status()).toBe(200);
     const resposta=await administrador.post('/api/cadastros/empresa',{data:{nom_usr:'Retorno '+sufixo,eml_usr:email,senha,tp_pes:'JURIDICA',raz_soc:'Teste de retorno',nom_fan:'Retorno '+sufixo,doc_emp:Array.from(randomBytes(14),n=>n%10).join(''),log_emp:'Rua teste',num_emp:'1',bai_emp:'Centro',cid_emp:'Floriano',uf_emp:'PI',tel_emp:'5589999990000'}});expect(resposta.status()).toBe(201);const empresa=await resposta.json();

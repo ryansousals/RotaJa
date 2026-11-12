@@ -66,7 +66,7 @@ test('operação, cliente e entregador completam um pedido real pelo frontend', 
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByRole('link', { name: 'Empresas parceiras', exact: true }).click();
     await page.getByRole('row').filter({ hasText: 'Loja Web ' + sufixo }).getByRole('button', { name: 'Taxas por bairro' }).click();
-    await page.getByLabel('Bairro', { exact: false }).selectOption({ label: 'Bairro Web ' + sufixo });
+    await page.getByRole('dialog').getByLabel('Bairro', { exact: false }).selectOption({ label: 'Bairro Web ' + sufixo });
     await page.getByLabel('Taxa de entrega (R$)').fill('9.00');
     await page.getByRole('button', { name: 'Salvar taxas da loja' }).click();
     await expect(page.getByRole('dialog').getByRole('status')).toContainText('Taxas desta loja atualizadas');

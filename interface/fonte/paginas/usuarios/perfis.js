@@ -1,0 +1,1 @@
+export const perfis = ['ADMINISTRADOR', 'EMPRESAS', 'ENTREGADORES', 'CLIENTES'];

@@ -19,7 +19,7 @@ test('excluir bairro preserva pedidos e remove a oferta para todas as lojas', as
     const e = await page.request.post('/api/cadastros/empresa', { data: { nom_usr: 'Teste bairro ' + sufixo, eml_usr: email, senha, tp_pes: 'JURIDICA', raz_soc: 'Teste exclusão de bairro', nom_fan: 'Teste bairro ' + sufixo, doc_emp: Array.from(randomBytes(14), n => n % 10).join(''), log_emp: 'Rua teste', num_emp: '1', bai_emp: 'Centro', cid_emp: 'Floriano', uf_emp: 'PI', tel_emp: '5589999990000' } });
     expect(e.status()).toBe(201);
     const empresa = await e.json();
-    const cliente = await playwright.request.newContext({ baseURL: 'http://localhost:3002' });
+    const cliente = await playwright.request.newContext({ baseURL: process.env.WEB_URL ?? 'http://localhost:3002' });
     try {
         expect((await cliente.post('/api/autenticacao/entrar', { data: { eml_usr: email, senha } })).status()).toBe(200);
         const chamada = { id_bai: bairro.id_bai, chave_idem: randomUUID(), nom_dest: 'Teste bairro', tel_dest: '5589999990001', log_dest: 'Rua destino', num_dest: '2', tp_end: 'ENTREGA', st_ret: false, st_pag: 'PAGO' };

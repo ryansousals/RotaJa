@@ -1,0 +1,415 @@
+import { EncerrarCaixaGeral } from './modais/EncerrarCaixaGeral.jsx';
+import { ConfirmarQuitacao } from './modais/ConfirmarQuitacao.jsx';
+import { DetalhesFechamento } from './modais/DetalhesFechamento.jsx';
+import { DetalhamentoParciais } from './modais/DetalhamentoParciais.jsx';
+import { useEffect, useState } from 'react';
+import { Pencil, ChartPie, Calculator, Plus } from 'lucide-react';
+import { api } from '../../servicos/cliente-api.js';
+import { data, reais } from '../../utilitarios/formatacao.js';
+import { eOperador } from '../../dominio/permissoes.js';
+import { hojeRel } from '../../utilitarios/periodo-relatorio.js';
+import { Abrir } from './formularios/FormularioAbertura.jsx';
+import { Fechar } from './formularios/FormularioFechamento.jsx';
+import { TabelaCaixas } from './componentes/TabelaCaixas.jsx';
+import { ResumoGeral } from './componentes/ResumoGeral.jsx';
+import { Movimentos } from './componentes/TabelaMovimentos.jsx';
+import { Lancar } from './formularios/FormularioMovimento.jsx';
+import { inicial } from './configuracao-registro.js';
+export function CaixaDiario({ usuario }) {
+  const op = eOperador(usuario),
+    [aba, definirAba] = useState('pendentes'),
+    [dia, definirDia] = useState(hojeRel()),
+    [idEnt, definirIdEnt] = useState(''),
+    [ent, definirEnt] = useState([]),
+    [dados, definirDados] = useState(inicial),
+    [erro, definirErro] = useState(''),
+    [rev, definirRev] = useState(0),
+    [ocupado, definirOcupado] = useState(false),
+    [carregando, definirCarregando] = useState(false);
+  const [novo, definirNovo] = useState(false),
+    [pre, definirPre] = useState(null),
+    [parcial, definirParcial] = useState(null),
+    [visao, definirVisao] = useState(null),
+    [detalhe, definirDetalhe] = useState(null),
+    [quitar, definirQuitar] = useState(null),
+    [mov, definirMov] = useState(false),
+    [geral, definirGeral] = useState(false);
+  const atualizar = () => definirRev((x) => x + 1);
+  useEffect(() => {
+    if (op)
+      api('/entregadores')
+        .then(definirEnt)
+        .catch((e) => definirErro(e.message));
+  }, [op]);
+  useEffect(() => {
+    let ativo = true;
+    if (!dia) return;
+    definirCarregando(true);
+    definirDados(inicial);
+    api(
+      '/caixa-registro?' +
+        new URLSearchParams({
+          dia,
+          ...(idEnt
+            ? {
+                id_ent: idEnt,
+              }
+            : {}),
+        }),
+    )
+      .then((d) => {
+        if (ativo) {
+          definirDados(d);
+          definirErro('');
+        }
+      })
+      .catch((e) => {
+        if (ativo) definirErro(e.message);
+      })
+      .finally(() => {
+        if (ativo) definirCarregando(false);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [dia, idEnt, rev]);
+  async function fechar(a) {
+    definirOcupado(true);
+    try {
+      definirPre(await api(`/caixa-diario/${a.id_ab}/previa`));
+    } catch (e) {
+      definirErro(e.message);
+    } finally {
+      definirOcupado(false);
+    }
+  }
+  const abas = [
+    ['aberturas', 'Abertura de Caixa'],
+    ['pendentes', 'Fech. Pendentes'],
+    ['concluidos', 'Fech. Concluídos'],
+    ...(op
+      ? [
+          ['geral', 'Fech. Geral'],
+          ['geral-concluido', 'Fech. Geral Concluído'],
+          ['troco', 'Registro de Troco'],
+        ]
+      : []),
+  ];
+  const caixas = dados.caixas.filter((c) =>
+    aba === 'concluidos' ? c.st_cx === 'QUITADO' : c.st_cx !== 'QUITADO',
+  );
+  return (
+    <>
+      <div className="pagina-titulo">
+        <div>
+          <span className="sobretitulo">PRESTAÇÃO DE CONTAS</span>
+          <h1>Registro de Caixa</h1>
+          <p>Recebimentos, fundo inicial, trocos e acertos dos entregadores.</p>
+        </div>
+        <button className="btn primario" onClick={() => definirNovo(true)}>
+          <Plus size={16} />
+          Abrir caixa
+        </button>
+      </div>
+      <section className="cartao registro-caixa">
+        <div className="abas" role="tablist" aria-label="Fluxos do caixa">
+          {abas.map(([v, n]) => (
+            <button
+              role="tab"
+              aria-selected={aba === v}
+              key={v}
+              className={aba === v ? 'ativa' : ''}
+              onClick={() => definirAba(v)}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        <div className="periodo-bar">
+          <label>
+            Data do caixa
+            <input
+              aria-label="Data do caixa"
+              type="date"
+              value={dia}
+              onChange={(e) => definirDia(e.target.value)}
+            />
+          </label>
+          {op && (
+            <label>
+              Entregador
+              <select
+                aria-label="Filtrar entregador"
+                value={idEnt}
+                onChange={(e) => definirIdEnt(e.target.value)}
+              >
+                <option value="">Todos os entregadores</option>
+                {ent.map((e) => (
+                  <option key={e.id_ent} value={e.id_ent}>
+                    {e.usuario.nom_usr}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button className="btn" disabled={carregando} onClick={atualizar}>
+            Atualizar
+          </button>
+        </div>
+        {erro && (
+          <p className="aviso erro" role="alert">
+            {erro}
+          </p>
+        )}
+        {carregando && (
+          <p role="status" className="aviso">
+            Carregando caixa…
+          </p>
+        )}
+        {aba === 'pendentes' && (
+          <>
+            <div className="tabela-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      'Entregador',
+                      'Total no sistema',
+                      'Disponível',
+                      'Fechamento parcial',
+                      'Fechamento',
+                    ].map((t) => (
+                      <th key={t}>{t}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {dados.pendentes.map((p) => (
+                    <tr key={p.id_ab}>
+                      <td>
+                        <strong>{p.entregador.usuario.nom_usr}</strong>
+                        <small className="celula-detalhe">Aberto em {data(p.dt_ab)}</small>
+                      </td>
+                      <td>
+                        {reais(p.total_sistema)}
+                        <small className="celula-detalhe">
+                          Corridas do dia · fundo e troco na abertura
+                        </small>
+                      </td>
+                      <td>
+                        <span className={'badge ' + (p.disponivel ? 'verde' : 'vermelho')}>
+                          {p.disponivel ? 'DISPONÍVEL' : 'INDISPONÍVEL'}
+                        </span>
+                        <small className="celula-detalhe">{p.motivo}</small>
+                      </td>
+                      <td>
+                        <div className="acoes">
+                          {op && (
+                            <button
+                              className="btn compacto"
+                              aria-label={`Registrar parcial de ${p.entregador.usuario.nom_usr}`}
+                              onClick={() => definirParcial(p)}
+                            >
+                              <Pencil size={16} />
+                            </button>
+                          )}
+                          <button
+                            className="btn compacto"
+                            aria-label={`Detalhar parciais de ${p.entregador.usuario.nom_usr}`}
+                            onClick={() => definirVisao(p)}
+                          >
+                            <ChartPie size={16} />
+                          </button>
+                          <span>{reais(p.total_parcial)}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <button
+                          className="btn compacto"
+                          aria-label={`Fechar caixa de ${p.entregador.usuario.nom_usr}`}
+                          disabled={!p.disponivel || ocupado}
+                          onClick={() => void fechar(p)}
+                        >
+                          <Calculator size={17} />
+                          Fechar caixa
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {!dados.pendentes.length && !carregando && (
+              <p className="aviso">Nenhum caixa aberto pendente nesta data.</p>
+            )}
+            <h3 className="secao-cab">Aguardando validação do acerto</h3>
+            <TabelaCaixas caixas={caixas} op={op} detalhe={definirDetalhe} quitar={definirQuitar} />
+          </>
+        )}
+        {aba === 'aberturas' && (
+          <div className="tabela-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Entregador</th>
+                  <th>Abertura</th>
+                  <th>Fundo inicial</th>
+                  <th>Troco líquido</th>
+                  <th>Recebido nas corridas do turno</th>
+                  <th>Total com fundo e troco</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dados.aberturas.map((a) => {
+                  const p = dados.pendentes.find((p) => p.id_ab === a.id_ab),
+                    troco = p?.troco ?? a.caixa?.vlr_troco_cx,
+                    recebido = p?.total_turno ?? a.caixa?.conferencia?.total_sistema;
+                  return (
+                    <tr key={a.id_ab}>
+                      <td>{a.entregador.usuario.nom_usr}</td>
+                      <td>{data(a.dt_ab)}</td>
+                      <td>{reais(a.vlr_ab)}</td>
+                      <td>{troco !== undefined ? reais(troco) : '—'}</td>
+                      <td>{recebido !== undefined ? reais(recebido) : '—'}</td>
+                      <td>
+                        {recebido !== undefined
+                          ? reais(Number(a.vlr_ab) + Number(troco ?? 0) + Number(recebido))
+                          : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {aba === 'concluidos' && (
+          <TabelaCaixas caixas={caixas} op={op} detalhe={definirDetalhe} quitar={definirQuitar} />
+        )}
+        {aba === 'troco' && (
+          <>
+            <div className="secao-cab">
+              <h2>Entradas e saídas de troco</h2>
+              <button
+                className="btn primario"
+                disabled={!dados.pendentes.length}
+                onClick={() => definirMov(true)}
+              >
+                Registrar troco
+              </button>
+            </div>
+            <Movimentos lista={dados.movimentos.filter((m) => m.tp_mov !== 'PARCIAL')} />
+            <p className="nota-relatorio">
+              Entrada aumenta o dinheiro em poder do entregador; saída registra a devolução para a
+              central. Não são receita de entregas.
+            </p>
+          </>
+        )}
+        {aba === 'geral' && dados.geral && (
+          <>
+            <ResumoGeral g={dados.geral} />
+            <div className="secao-cab">
+              <p>
+                O encerramento consolida todos os entregadores do dia, independentemente do filtro.
+                Disponível após o término do dia e a quitação de todos os caixas.
+              </p>
+              <button
+                className="btn primario"
+                disabled={!!dados.encerrados.length || dia >= hojeRel()}
+                onClick={() => definirGeral(true)}
+              >
+                {dados.encerrados.length ? 'Dia encerrado' : 'Encerrar caixa geral'}
+              </button>
+            </div>
+          </>
+        )}
+        {aba === 'geral-concluido' &&
+          (dados.encerrados.length ? (
+            dados.encerrados.map((g) => (
+              <article key={g.id_ger}>
+                <div className="secao-cab">
+                  <h2>Dia {g.resumo.dia} · Encerrado</h2>
+                  <p>
+                    {g.autor.nom_usr} · {data(g.dt_fec)}
+                  </p>
+                </div>
+                <ResumoGeral g={g.resumo} />
+                <p className="aviso">{g.obs_ger}</p>
+                <p className="nota-relatorio">
+                  Fechamento global arquivado: inclui todos os entregadores, sem recálculo
+                  retroativo.
+                </p>
+              </article>
+            ))
+          ) : (
+            <p className="aviso">Nenhum fechamento geral concluído nesta data.</p>
+          ))}
+      </section>
+      <p className="nota-relatorio">
+        Horário de Fortaleza. Total no sistema mostra recebimentos das corridas do dia. A
+        conferência definitiva inclui todo o turno aberto; Pix, cartão e online são recebimentos
+        diretos da loja. Valores de troco não alteram repasses de frete.
+      </p>
+      {novo && (
+        <Abrir
+          usuario={usuario}
+          fechar={() => definirNovo(false)}
+          pronto={() => {
+            definirNovo(false);
+            atualizar();
+          }}
+        />
+      )}
+      {pre && (
+        <Fechar
+          previa={pre}
+          sair={() => definirPre(null)}
+          pronto={() => {
+            definirPre(null);
+            atualizar();
+          }}
+        />
+      )}
+      {(parcial || mov) && (
+        <Lancar
+          tipo={parcial ? 'PARCIAL' : 'TROCO_ENTRADA'}
+          aberturas={parcial ? [parcial] : dados.pendentes}
+          sair={() => {
+            definirParcial(null);
+            definirMov(false);
+          }}
+          pronto={() => {
+            definirParcial(null);
+            definirMov(false);
+            atualizar();
+          }}
+        />
+      )}
+      {visao && <DetalhamentoParciais visao={visao} definirVisao={definirVisao} dados={dados} />}
+      {detalhe && <DetalhesFechamento detalhe={detalhe} definirDetalhe={definirDetalhe} />}
+      {quitar && (
+        <ConfirmarQuitacao
+          definirQuitar={definirQuitar}
+          erro={erro}
+          ocupado={ocupado}
+          definirOcupado={definirOcupado}
+          quitar={quitar}
+          atualizar={atualizar}
+          definirErro={definirErro}
+        />
+      )}
+      {geral && (
+        <EncerrarCaixaGeral
+          dia={dia}
+          definirGeral={definirGeral}
+          erro={erro}
+          ocupado={ocupado}
+          definirOcupado={definirOcupado}
+          definirAba={definirAba}
+          atualizar={atualizar}
+          definirErro={definirErro}
+        />
+      )}
+    </>
+  );
+}

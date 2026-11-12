@@ -1,0 +1,15 @@
+export const nomes = {
+  relatorios: 'Relatórios',
+  caixa: 'Caixa diário',
+  resumo: 'Resumo da loja',
+  tarifas: 'Minhas tarifas',
+  conta: 'Minha empresa',
+  'nova-chamada': 'Nova chamada',
+  entregas: 'Central de entregas',
+  empresas: 'Empresas parceiras',
+  entregadores: 'Entregadores',
+  bairros: 'Bairros e tarifas',
+  usuarios: 'Usuários',
+  financeiro: 'Financeiro',
+  ajuda: 'Ajuda e operação',
+};

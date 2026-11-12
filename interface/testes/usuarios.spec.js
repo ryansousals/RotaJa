@@ -33,7 +33,7 @@ test('usuários: abas, busca, edição e revogação de acesso', async ({ page, 
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByPlaceholder('Pesquisar usuários por nome ou email...').fill(novoEmail);
     await expect(linha).toContainText(novoEmail);
-    const ctx = await playwright.request.newContext({ baseURL: 'http://localhost:3002' });
+    const ctx = await playwright.request.newContext({ baseURL: process.env.WEB_URL ?? 'http://localhost:3002' });
     try {
         const login = await ctx.post('/api/autenticacao/entrar', { data: { eml_usr: novoEmail, senha, area: 'ADM' } });
         expect(login.status()).toBe(200);
