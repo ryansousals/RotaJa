@@ -46,6 +46,10 @@ A_RECEBER recebe o total a recolher, já incluindo a taxa (sem somá-la novament
 
 ## Desenvolvimento e testes
 
+Consulte o [mapa da estrutura do código](documentacao/ESTRUTURA.md) para localizar páginas,
+componentes, formulários, modais e regras do servidor. `npm run formatar` aplica o padrão
+de leitura e `npm run verificar:formatacao` verifica a formatação sem alterar arquivos.
+
 Instale Node.js 22+ para editar e testar:
 
 ```powershell

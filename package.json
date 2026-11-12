@@ -22,7 +22,9 @@
     "iniciar": "node servidor/servidor.js",
     "testar": "node --test testes/*.test.js",
     "interface:desenvolver": "npm --prefix interface run dev",
-    "interface:compilar": "npm --prefix interface run build"
+    "interface:compilar": "npm --prefix interface run build",
+    "formatar": "prettier --write \"interface/fonte/**/*.{js,jsx}\" \"servidor/**/*.js\"",
+    "verificar:formatacao": "prettier --check \"interface/fonte/**/*.{js,jsx}\" \"servidor/**/*.js\""
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
@@ -38,6 +40,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "prettier": "3.6.2",
     "prisma": "6.19.0",
     "socket.io-client": "^4.8.1"
   }
