@@ -103,7 +103,10 @@ try {
     assert.equal(quitadoPortal.a_receber, '0');
     assert.equal(quitadoPortal.recebido_periodo, '93');
     const historico = await chamar(`/pedidos/${pedido.id_ped}/historico`, admin.token);
-    assert.equal(historico.length, 7);
+    assert.equal(historico.length, 5);
+    assert.equal(historico.filter(registro => registro.acao === 'CRIACAO').length, 1);
+    assert.equal(historico.filter(registro => registro.acao === 'DESPACHO').length, 1);
+    assert.deepEqual(historico.filter(registro => registro.acao === 'STATUS').map(registro => registro.dados_nov.st_ped).sort(), ['ACEITO', 'CONCLUIDO', 'EM_ENTREGA']);
     const tokenRevogado = cliente.token;
     await chamar('/autenticacao/sair', cliente.token, {});
     assert.equal((await fetch(api + '/pedidos', { headers: { Authorization: `Bearer ${tokenRevogado}` } })).status, 401);
