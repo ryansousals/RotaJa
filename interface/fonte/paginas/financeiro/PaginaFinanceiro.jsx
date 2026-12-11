@@ -1,4 +1,3 @@
-import { ConfirmarPrestacao } from './modais/ConfirmarPrestacao.jsx';
 import { useEffect, useState } from 'react';
 import { CalendarDays, Check, Download, Plus, Wallet } from 'lucide-react';
 import { api } from '../../servicos/cliente-api.js';
@@ -16,9 +15,21 @@ export function Financeiro({ usuario, avisar, atualizar, revisao }) {
   const [erro, definirErro] = useState(''),
     [aba, definirAba] = useState(usuario.tp_usr === 'REMETENTE' ? 'repasses' : 'caixas');
   const [novo, definirNovo] = useState(false),
-    [quitar, definirQuitar] = useState(null),
     [ocupado, definirOcupado] = useState(false);
   const op = eOperador(usuario);
+  async function quitar(rota) {
+    definirOcupado(true);
+    definirErro('');
+    try {
+      await api(rota, {});
+      atualizar();
+      avisar('Quitação registrada.');
+    } catch (e) {
+      definirErro(e.message);
+    } finally {
+      definirOcupado(false);
+    }
+  }
   useEffect(() => {
     let ativo = true;
     if (!inicio || !fim) return;
@@ -245,12 +256,8 @@ export function Financeiro({ usuario, avisar, atualizar, revisao }) {
                         {op && c.st_cx === 'AGUARDANDO_VALIDACAO' && (
                           <button
                             className="btn compacto"
-                            onClick={() =>
-                              definirQuitar({
-                                rota: `/caixas/${c.id_cx}/quitar`,
-                                nome: c.entregador.usuario.nom_usr,
-                              })
-                            }
+                            disabled={ocupado}
+                            onClick={() => void quitar(`/caixas/${c.id_cx}/quitar`)}
                           >
                             <Check size={14} />
                             Conferir
@@ -284,12 +291,8 @@ export function Financeiro({ usuario, avisar, atualizar, revisao }) {
                         {op && r.st_rep === 'PENDENTE' && (
                           <button
                             className="btn compacto"
-                            onClick={() =>
-                              definirQuitar({
-                                rota: `/repasses/${r.id_rep}/quitar`,
-                                nome: r.empresa.nom_fan,
-                              })
-                            }
+                            disabled={ocupado}
+                            onClick={() => void quitar(`/repasses/${r.id_rep}/quitar`)}
                           >
                             <Check size={14} />
                             Conferir
@@ -321,18 +324,6 @@ export function Financeiro({ usuario, avisar, atualizar, revisao }) {
             atualizar();
             avisar('Fechamento gerado. Confira os valores antes de quitar.');
           }}
-        />
-      )}
-      {quitar && (
-        <ConfirmarPrestacao
-          quitar={quitar}
-          definirQuitar={definirQuitar}
-          erro={erro}
-          ocupado={ocupado}
-          definirOcupado={definirOcupado}
-          definirErro={definirErro}
-          atualizar={atualizar}
-          avisar={avisar}
         />
       )}
     </>

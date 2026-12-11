@@ -260,6 +260,8 @@ model ab_aberturas_caixa {
   dt_ab DateTime @banco.Timestamptz(3)
   vlr_ab Decimal @banco.Decimal(12, 2)
   obs_ab String
+  num_bag String @default("") @banco.VarChar(20)
+  num_maq String @default("") @banco.VarChar(20)
   id_usr String @banco.Uuid
   id_cx String? @unique @banco.Uuid
   entregador ent_entregadores @relation(fields: [id_ent], references: [id_ent])

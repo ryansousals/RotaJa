@@ -122,9 +122,7 @@ export function NovoPedido({ fechar, pronto }) {
                   Selecione
                 </option>
                 <option value="DINHEIRO">Dinheiro</option>
-                <option value="PIX_LOJA">PIX para a loja</option>
-                <option value="CARTAO_LOJA">Cartão para a loja</option>
-                <option value="ONLINE_LOJA">Pagamento online para a loja</option>
+                <option value="CARTAO_LOJA">Cartão</option>
               </Selecao>
               <Campo
                 titulo="Total a recolher, incluindo entrega (R$)"

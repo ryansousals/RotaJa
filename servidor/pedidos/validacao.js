@@ -15,7 +15,7 @@ export const novoPedido = z
     st_ret: z.boolean(),
     st_pag: z.enum(['PAGO', 'A_RECEBER']),
     vlr_cobrar: dinheiro.optional(),
-    tp_pag_prev: z.enum(['DINHEIRO', 'PIX_LOJA', 'CARTAO_LOJA', 'ONLINE_LOJA']).optional(),
+    tp_pag_prev: z.enum(['DINHEIRO', 'CARTAO_LOJA']).optional(),
   })
   .strict()
   .superRefine((d, ctx) => {

@@ -1,8 +1,6 @@
 export const nomes = {
   dinheiro: 'Dinheiro',
-  pix: 'Pix',
   cartao: 'Cartão',
-  online: 'Online',
 };
 export const tipoMov = {
   TROCO_ENTRADA: 'Troco entregue ao motoboy',

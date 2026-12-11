@@ -1,5 +1,4 @@
 import { EncerrarCaixaGeral } from './modais/EncerrarCaixaGeral.jsx';
-import { ConfirmarQuitacao } from './modais/ConfirmarQuitacao.jsx';
 import { DetalhesFechamento } from './modais/DetalhesFechamento.jsx';
 import { DetalhamentoParciais } from './modais/DetalhamentoParciais.jsx';
 import { useEffect, useState } from 'react';
@@ -17,7 +16,7 @@ import { Lancar } from './formularios/FormularioMovimento.jsx';
 import { inicial } from './configuracao-registro.js';
 export function CaixaDiario({ usuario }) {
   const op = eOperador(usuario),
-    [aba, definirAba] = useState('pendentes'),
+    [aba, definirAba] = useState('aberturas'),
     [dia, definirDia] = useState(hojeRel()),
     [idEnt, definirIdEnt] = useState(''),
     [ent, definirEnt] = useState([]),
@@ -31,7 +30,6 @@ export function CaixaDiario({ usuario }) {
     [parcial, definirParcial] = useState(null),
     [visao, definirVisao] = useState(null),
     [detalhe, definirDetalhe] = useState(null),
-    [quitar, definirQuitar] = useState(null),
     [mov, definirMov] = useState(false),
     [geral, definirGeral] = useState(false);
   const atualizar = () => definirRev((x) => x + 1);
@@ -77,6 +75,17 @@ export function CaixaDiario({ usuario }) {
     definirOcupado(true);
     try {
       definirPre(await api(`/caixa-diario/${a.id_ab}/previa`));
+    } catch (e) {
+      definirErro(e.message);
+    } finally {
+      definirOcupado(false);
+    }
+  }
+  async function quitar(c) {
+    definirOcupado(true);
+    try {
+      await api(`/caixas/${c.id_cx}/quitar`, {});
+      atualizar();
     } catch (e) {
       definirErro(e.message);
     } finally {
@@ -241,48 +250,85 @@ export function CaixaDiario({ usuario }) {
               <p className="aviso">Nenhum caixa aberto pendente nesta data.</p>
             )}
             <h3 className="secao-cab">Aguardando validação do acerto</h3>
-            <TabelaCaixas caixas={caixas} op={op} detalhe={definirDetalhe} quitar={definirQuitar} />
+            <TabelaCaixas
+              caixas={caixas}
+              op={op}
+              detalhe={definirDetalhe}
+              quitar={(c) => void quitar(c)}
+            />
           </>
         )}
         {aba === 'aberturas' && (
-          <div className="tabela-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Entregador</th>
-                  <th>Abertura</th>
-                  <th>Fundo inicial</th>
-                  <th>Troco líquido</th>
-                  <th>Recebido nas corridas do turno</th>
-                  <th>Total com fundo e troco</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dados.aberturas.map((a) => {
-                  const p = dados.pendentes.find((p) => p.id_ab === a.id_ab),
-                    troco = p?.troco ?? a.caixa?.vlr_troco_cx,
-                    recebido = p?.total_turno ?? a.caixa?.conferencia?.total_sistema;
-                  return (
-                    <tr key={a.id_ab}>
-                      <td>{a.entregador.usuario.nom_usr}</td>
-                      <td>{data(a.dt_ab)}</td>
-                      <td>{reais(a.vlr_ab)}</td>
-                      <td>{troco !== undefined ? reais(troco) : '—'}</td>
-                      <td>{recebido !== undefined ? reais(recebido) : '—'}</td>
-                      <td>
-                        {recebido !== undefined
-                          ? reais(Number(a.vlr_ab) + Number(troco ?? 0) + Number(recebido))
-                          : '—'}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className="tabela-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    {['Entregador', 'Valor', 'Bag', 'Maquininha', 'Situação', 'Ações'].map((t) => (
+                      <th key={t}>{t}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {dados.aberturas.map((a) => {
+                    const p = dados.pendentes.find((p) => p.id_ab === a.id_ab);
+                    return (
+                      <tr key={a.id_ab}>
+                        <td>
+                          <strong>{a.entregador.usuario.nom_usr}</strong>
+                          <small className="celula-detalhe">{data(a.dt_ab)}</small>
+                        </td>
+                        <td>{reais(a.vlr_ab)}</td>
+                        <td>{a.num_bag || '—'}</td>
+                        <td>{a.num_maq || '—'}</td>
+                        <td>
+                          <span className={'badge ' + (a.id_cx ? '' : 'verde')}>
+                            {a.id_cx ? 'Fechado' : 'Aberto'}
+                          </span>
+                        </td>
+                        <td>
+                          {p ? (
+                            <button
+                              className="btn compacto"
+                              aria-label={`Fechar caixa de ${a.entregador.usuario.nom_usr}`}
+                              disabled={!p.disponivel || ocupado}
+                              title={p.disponivel ? undefined : p.motivo}
+                              onClick={() => void fechar(p)}
+                            >
+                              <Calculator size={16} />
+                              Fechar
+                            </button>
+                          ) : (
+                            a.caixa && (
+                              <button
+                                className="btn compacto"
+                                onClick={() =>
+                                  definirDetalhe({ ...a.caixa, entregador: a.entregador })
+                                }
+                              >
+                                Detalhes
+                              </button>
+                            )
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {!dados.aberturas.length && !carregando && (
+              <p className="aviso">Nenhum caixa aberto nesta data.</p>
+            )}
+          </>
         )}
         {aba === 'concluidos' && (
-          <TabelaCaixas caixas={caixas} op={op} detalhe={definirDetalhe} quitar={definirQuitar} />
+          <TabelaCaixas
+            caixas={caixas}
+            op={op}
+            detalhe={definirDetalhe}
+            quitar={(c) => void quitar(c)}
+          />
         )}
         {aba === 'troco' && (
           <>
@@ -344,9 +390,8 @@ export function CaixaDiario({ usuario }) {
           ))}
       </section>
       <p className="nota-relatorio">
-        Horário de Fortaleza. Total no sistema mostra recebimentos das corridas do dia. A
-        conferência definitiva inclui todo o turno aberto; Pix, cartão e online são recebimentos
-        diretos da loja. Valores de troco não alteram repasses de frete.
+        Horário de Fortaleza. O caixa confere apenas dinheiro e cartão (maquininha); vales entram no
+        valor informado do fechamento.
       </p>
       {novo && (
         <Abrir
@@ -385,17 +430,6 @@ export function CaixaDiario({ usuario }) {
       )}
       {visao && <DetalhamentoParciais visao={visao} definirVisao={definirVisao} dados={dados} />}
       {detalhe && <DetalhesFechamento detalhe={detalhe} definirDetalhe={definirDetalhe} />}
-      {quitar && (
-        <ConfirmarQuitacao
-          definirQuitar={definirQuitar}
-          erro={erro}
-          ocupado={ocupado}
-          definirOcupado={definirOcupado}
-          quitar={quitar}
-          atualizar={atualizar}
-          definirErro={definirErro}
-        />
-      )}
       {geral && (
         <EncerrarCaixaGeral
           dia={dia}

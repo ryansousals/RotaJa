@@ -70,6 +70,8 @@ export function Abrir({ usuario, fechar, pronto }) {
           min="0"
           valor="0"
         />
+        <Campo titulo="Bag" nome="num_bag" obrigatorio={false} />
+        <Campo titulo="Maquininha" nome="num_maq" obrigatorio={false} />
         <Campo titulo="Observações da abertura" nome="obs_ab" obrigatorio={false} />
       </Formulario>
     </Modal>

@@ -8,7 +8,7 @@ export async function mudarStatus(ator, entrada) {
       id_ped: z.string().uuid(),
       versao: z.number().int().nonnegative(),
       st_ped: z.nativeEnum(st_pedido),
-      tp_rec: z.enum(['DINHEIRO', 'PIX_LOJA', 'CARTAO_LOJA', 'ONLINE_LOJA']).optional(),
+      tp_rec: z.enum(['DINHEIRO', 'CARTAO_LOJA']).optional(),
     })
     .parse(entrada);
   return transacao(async (tx) => {
@@ -30,6 +30,8 @@ export async function mudarStatus(ator, entrada) {
     if (d.st_ped === 'ATRIBUIDO') throw new Falha(422, 'Use o despacho para atribuir entregador');
     if (!p.st_ret && d.st_ped === 'EM_RETORNO') throw new Falha(422, 'Pedido sem retorno');
     const concluido = d.st_ped === 'CONCLUIDO';
+    // Sem forma informada, vale a escolhida na criação do pedido.
+    d.tp_rec ??= p.st_pag === 'A_RECEBER' ? (p.tp_pag_prev ?? undefined) : undefined;
     if (concluido && p.st_pag === 'A_RECEBER' && !d.tp_rec)
       throw new Falha(422, 'Informe a forma de recebimento');
     const alterado = await tx.ped_pedidos.updateMany({

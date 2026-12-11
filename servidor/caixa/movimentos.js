@@ -3,12 +3,21 @@ import { Falha } from '../base/regras.js';
 export const vazio = () => ({
   dinheiro: '0.00',
   cartao: '0.00',
-  pix: '0.00',
-  online: '0.00',
 });
+// Só dinheiro e cartão (maquininha) entram no caixa. Pix e online de pedidos antigos contam como cartão.
+export const formaDoPedido = (p) =>
+  p.tp_rec === 'DINHEIRO' ? 'dinheiro' : p.tp_rec ? 'cartao' : null;
+export function somarPedidos(pedidos) {
+  const s = vazio();
+  for (const p of pedidos) {
+    const k = formaDoPedido(p);
+    if (k) s[k] = new Prisma.Decimal(s[k]).plus(p.vlr_rec_din).plus(p.vlr_rec_loja).toFixed(2);
+  }
+  return s;
+}
 export function somarValores(a, b, sinal = 1) {
   for (const k of Object.keys(a))
-    a[k] = new Prisma.Decimal(a[k]).plus(new Prisma.Decimal(b[k]).mul(sinal)).toFixed(2);
+    a[k] = new Prisma.Decimal(a[k]).plus(new Prisma.Decimal(b[k] ?? 0).mul(sinal)).toFixed(2);
   return a;
 }
 export const totalValores = (v) =>

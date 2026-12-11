@@ -24,12 +24,7 @@ export function Lancar({ tipo, aberturas, sair, pronto }) {
               id_ab: d.id_ab,
               chave_idem: chave,
               tp_mov: tipo === 'PARCIAL' ? tipo : d.tp_mov,
-              valores: {
-                dinheiro: d.dinheiro,
-                pix: d.pix ?? '0',
-                cartao: d.cartao ?? '0',
-                online: d.online ?? '0',
-              },
+              valores: { dinheiro: d.dinheiro, cartao: d.cartao ?? '0' },
               obs_mov: d.obs_mov,
             });
             pronto();
@@ -63,10 +58,6 @@ export function Lancar({ tipo, aberturas, sair, pronto }) {
           <Campo key={k} nome={k} titulo={nomes[k]} tipo="number" passo="0.01" min="0" valor="0" />
         ))}
         <Campo nome="obs_mov" titulo="Observação / comprovante" />
-        <p>
-          Registros são preservados no histórico. Cartão, Pix e online representam conferência do
-          pagamento direto à loja.
-        </p>
       </Formulario>
     </Modal>
   );

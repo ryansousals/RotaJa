@@ -1,17 +1,20 @@
-import { acumularMovimentos, disponibilidade, exigirDiaAberto } from './movimentos.js';
+import {
+  acumularMovimentos,
+  disponibilidade,
+  exigirDiaAberto,
+  somarPedidos,
+} from './movimentos.js';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { banco, transacao } from '../base/banco.js';
 import { calcularCaixa, Falha, operador } from '../base/regras.js';
 import { conferirCaixa } from './conferencia.js';
-const moeda = z.string().regex(/^\d{1,9}(\.\d{1,2})?$/),
-  ajuste = z.string().regex(/^-?\d{1,9}(\.\d{1,2})?$/);
+const moeda = z.string().regex(/^\d{1,9}(\.\d{1,2})?$/);
 const valores = z
   .object({
     dinheiro: moeda,
     cartao: moeda,
-    pix: moeda,
-    online: moeda,
+    vale: moeda,
   })
   .strict();
 const ator = (resposta) => resposta.locals.ator;
@@ -57,29 +60,7 @@ export async function previaCaixa(tx, id_ab, a, fim) {
   });
   if (pedidos.some((p) => p.id_cx))
     throw new Falha(409, 'Existem entregas já fechadas neste período');
-  const sistema = {
-    dinheiro: '0.00',
-    cartao: '0.00',
-    pix: '0.00',
-    online: '0.00',
-  };
-  for (const p of pedidos) {
-    const k =
-      p.tp_rec === 'DINHEIRO'
-        ? 'dinheiro'
-        : p.tp_rec === 'CARTAO_LOJA'
-          ? 'cartao'
-          : p.tp_rec === 'PIX_LOJA'
-            ? 'pix'
-            : p.tp_rec === 'ONLINE_LOJA'
-              ? 'online'
-              : null;
-    if (k)
-      sistema[k] = new Prisma.Decimal(sistema[k])
-        .plus(p.vlr_rec_din)
-        .plus(p.vlr_rec_loja)
-        .toFixed(2);
-  }
+  const sistema = somarPedidos(pedidos);
   const movimentos = await tx.mov_movimentos_caixa.findMany({
     where: {
       id_ab,
@@ -195,6 +176,8 @@ export function registrarCaixaDiario(aplicacao) {
         }),
         vlr_ab: moeda,
         obs_ab: z.string().max(2000).default(''),
+        num_bag: z.string().trim().max(20).default(''),
+        num_maq: z.string().trim().max(20).default(''),
       })
       .strict()
       .parse(requisicao.body);
@@ -262,8 +245,6 @@ export function registrarCaixaDiario(aplicacao) {
         }),
         informado: valores,
         parcial: moeda,
-        outros: ajuste,
-        pos_meia_noite: ajuste,
         observacoes: z.string().max(4000),
       })
       .strict()
@@ -300,22 +281,9 @@ export function registrarCaixaDiario(aplicacao) {
         if (!new Prisma.Decimal(f.parcial).equals(d.total_parcial))
           throw new Falha(409, 'Parciais alterados: atualize a conferência');
         const aberturaEfetiva = d.ab.vlr_ab.plus(d.troco).toFixed(2);
-        const totais = conferirCaixa(
-          d.sistema,
-          f.informado,
-          aberturaEfetiva,
-          f.parcial,
-          f.outros,
-          f.pos_meia_noite,
-        );
-        if (
-          (new Prisma.Decimal(totais.diferenca).isZero() === false ||
-            !new Prisma.Decimal(f.outros).isZero() ||
-            !new Prisma.Decimal(f.pos_meia_noite).isZero() ||
-            !new Prisma.Decimal(f.parcial).isZero()) &&
-          !f.observacoes.trim()
-        )
-          throw new Falha(422, 'Informe observações para diferenças ou ajustes');
+        const totais = conferirCaixa(d.sistema, f.informado, aberturaEfetiva, f.parcial);
+        if (!new Prisma.Decimal(totais.diferenca).isZero() && !f.observacoes.trim())
+          throw new Falha(422, 'Informe observações para a diferença de caixa');
         const cx = await tx.cx_caixa_entregador.create({
           data: {
             id_ent: d.ab.id_ent,

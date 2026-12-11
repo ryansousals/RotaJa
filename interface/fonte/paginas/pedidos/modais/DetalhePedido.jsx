@@ -1,4 +1,3 @@
-import { ConfirmarEtapa } from './ConfirmarEtapa.jsx';
 import { useEffect, useState } from 'react';
 import {
   Bike,
@@ -34,7 +33,6 @@ export function DetalhePedido({
     [posicao, definirPosicao] = useState(null);
   const [erro, definirErro] = useState(''),
     [edicao, definirEdicao] = useState(false),
-    [mudanca, definirMudanca] = useState(null),
     [ocupado, definirOcupado] = useState(false),
     [gps, definirGps] = useState(false),
     [mapa, definirMapa] = useState(false);
@@ -118,6 +116,26 @@ export function DetalhePedido({
     return () => navigator.geolocation.clearWatch(observar);
   }, [gps, encerrado, usuario.tp_usr, p.id_ped, avisar]);
   const proxima = avancos[p.st_ped];
+  async function mudar(st_ped) {
+    if (st_ped === 'CANCELADO' && !confirm('Cancelar este pedido?')) return;
+    definirOcupado(true);
+    definirErro('');
+    try {
+      const atualizado = await api('/pedidos/status', {
+        id_ped: p.id_ped,
+        versao: p.versao,
+        st_ped,
+      });
+      definirP((anterior) => ({ ...anterior, ...atualizado }));
+      atualizar();
+      avisar('Status atualizado.');
+    } catch (e) {
+      definirErro(e.message);
+      atualizar();
+    } finally {
+      definirOcupado(false);
+    }
+  }
   const enderecoDest = `${p.log_dest}, ${p.num_dest} · ${p.bairro?.nom_bai ?? ''}`;
   const enderecoLoja = `${p.end_loja.logradouro}, ${p.end_loja.numero} · ${p.end_loja.bairro}, ${p.end_loja.cidade} - ${p.end_loja.uf}`;
   const recente = posicao && !encerrado && agora - Date.parse(posicao.dt) <= 120000;
@@ -217,9 +235,9 @@ export function DetalhePedido({
                 <strong>
                   {{
                     DINHEIRO: 'Dinheiro',
-                    PIX_LOJA: 'PIX para a loja',
-                    CARTAO_LOJA: 'Cartão para a loja',
-                    ONLINE_LOJA: 'Pagamento online para a loja',
+                    PIX_LOJA: 'PIX',
+                    CARTAO_LOJA: 'Cartão',
+                    ONLINE_LOJA: 'Online',
                   }[p.tp_pag_prev ?? ''] ?? 'Não informada'}
                 </strong>
               </span>
@@ -320,12 +338,20 @@ export function DetalhePedido({
       {!encerrado && (op || usuario.tp_usr === 'ENTREGADOR') && (
         <div className="detalhe-acoes">
           {op && ['PRONTO', 'ATRIBUIDO', 'ACEITO', 'EM_COLETA', 'NO_LOCAL'].includes(p.st_ped) && (
-            <button className="btn perigo" onClick={() => definirMudanca('CANCELADO')}>
+            <button
+              className="btn perigo"
+              disabled={ocupado}
+              onClick={() => void mudar('CANCELADO')}
+            >
               Cancelar pedido
             </button>
           )}
           {proxima && (
-            <button className="btn primario grande" onClick={() => definirMudanca(proxima[1])}>
+            <button
+              className="btn primario grande"
+              disabled={ocupado}
+              onClick={() => void mudar(proxima[1])}
+            >
               <Check size={18} />
               {proxima[0]}
             </button>
@@ -342,20 +368,6 @@ export function DetalhePedido({
             atualizar();
             avisar('Pedido atualizado e alteração registrada.');
           }}
-        />
-      )}
-      {mudanca && (
-        <ConfirmarEtapa
-          mudanca={mudanca}
-          definirMudanca={definirMudanca}
-          ocupado={ocupado}
-          erro={erro}
-          definirOcupado={definirOcupado}
-          definirErro={definirErro}
-          p={p}
-          definirP={definirP}
-          atualizar={atualizar}
-          avisar={avisar}
         />
       )}
     </Modal>

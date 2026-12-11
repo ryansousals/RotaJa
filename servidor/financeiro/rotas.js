@@ -137,7 +137,7 @@ export function registrarFinanceiro(aplicacao) {
     exigirOperador(ator(resposta));
     const d = z
       .object({
-        ref_comprovante: z.string().min(5).max(200),
+        ref_comprovante: z.string().trim().max(200).optional(),
       })
       .parse(requisicao.body);
     const r = await banco.cx_caixa_entregador.updateMany({
@@ -226,7 +226,7 @@ export function registrarFinanceiro(aplicacao) {
     exigirOperador(ator(resposta));
     const d = z
       .object({
-        ref_comprovante: z.string().min(5).max(200),
+        ref_comprovante: z.string().trim().max(200).optional(),
       })
       .parse(requisicao.body);
     const r = await banco.rep_repasses_lojas.updateMany({

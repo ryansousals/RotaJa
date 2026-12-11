@@ -8,7 +8,7 @@ import {
   disponibilidade,
   periodoDia,
   exigirDiaAberto,
-  vazio,
+  somarPedidos,
   somarValores,
   totalValores,
 } from './movimentos.js';
@@ -17,8 +17,6 @@ const recebimentos = z
   .object({
     dinheiro: moeda,
     cartao: moeda,
-    pix: moeda,
-    online: moeda,
   })
   .strict();
 const incluir = {
@@ -73,24 +71,7 @@ async function consolidar(tx, dia, id_ent) {
       },
     },
   });
-  const sistema = vazio();
-  for (const p of pedidos) {
-    const k =
-      p.tp_rec === 'DINHEIRO'
-        ? 'dinheiro'
-        : p.tp_rec === 'PIX_LOJA'
-          ? 'pix'
-          : p.tp_rec === 'CARTAO_LOJA'
-            ? 'cartao'
-            : p.tp_rec === 'ONLINE_LOJA'
-              ? 'online'
-              : null;
-    if (k)
-      sistema[k] = new Prisma.Decimal(sistema[k])
-        .plus(p.vlr_rec_din)
-        .plus(p.vlr_rec_loja)
-        .toFixed(2);
-  }
+  const sistema = somarPedidos(pedidos);
   const mov = acumularMovimentos(movimentos),
     fundo = aberturas.reduce((s, a) => s.plus(a.vlr_ab), new Prisma.Decimal(0));
   const pendentes = await tx.ab_aberturas_caixa.count({
@@ -219,21 +200,7 @@ export function registrarCaixaRegistro(aplicacao) {
                   dt_mov: 'asc',
                 },
               }),
-              s = vazio();
-            for (const p of ps.filter((p) => p.dt_conc >= inicio)) {
-              const k =
-                p.tp_rec === 'DINHEIRO'
-                  ? 'dinheiro'
-                  : p.tp_rec === 'PIX_LOJA'
-                    ? 'pix'
-                    : p.tp_rec === 'CARTAO_LOJA'
-                      ? 'cartao'
-                      : p.tp_rec === 'ONLINE_LOJA'
-                        ? 'online'
-                        : null;
-              if (k)
-                s[k] = new Prisma.Decimal(s[k]).plus(p.vlr_rec_din).plus(p.vlr_rec_loja).toFixed(2);
-            }
+              s = somarPedidos(ps.filter((p) => p.dt_conc >= inicio));
             pendentes.push({
               ...ab,
               total_turno: ps
@@ -327,10 +294,7 @@ export function registrarCaixaRegistro(aplicacao) {
       .strict()
       .parse(requisicao.body);
     if (!totalValores(f.valores).gt(0)) throw new Falha(422, 'Informe um valor maior que zero');
-    if (
-      f.tp_mov !== 'PARCIAL' &&
-      ['cartao', 'pix', 'online'].some((k) => new Prisma.Decimal(f.valores[k]).gt(0))
-    )
+    if (f.tp_mov !== 'PARCIAL' && new Prisma.Decimal(f.valores.cartao).gt(0))
       throw new Falha(422, 'Troco deve ser registrado somente em dinheiro');
     resposta.status(201).json(
       await transacao(async (tx) => {
