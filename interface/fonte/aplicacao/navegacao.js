@@ -13,3 +13,8 @@ export const nomes = {
   conta: 'Minha empresa',
   ajuda: 'Ajuda',
 };
+
+// "Entregas" muda de nome conforme o perfil de quem está usando.
+const rotuloEntregas = { REMETENTE: 'Minhas chamadas', ENTREGADOR: 'Minhas corridas' };
+export const nomePagina = (pagina, usuario) =>
+  pagina === 'entregas' ? (rotuloEntregas[usuario.tp_usr] ?? nomes.entregas) : nomes[pagina];

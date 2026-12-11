@@ -56,7 +56,7 @@ test('usuários: abas, busca, edição e revogação de acesso', async ({ page, 
     finally {
         await ctx.dispose();
     }
-    await page.getByRole('tab', { name: 'CLIENTES', exact: true }).click();
+    await page.getByRole('tab', { name: 'Clientes', exact: true }).click();
     await page.getByPlaceholder('Pesquisar usuários por nome ou email...').fill('');
     await page.getByRole('button', { name: 'Novo Usuário', exact: true }).click();
     await page.getByRole('button', { name: 'Continuar', exact: true }).click();

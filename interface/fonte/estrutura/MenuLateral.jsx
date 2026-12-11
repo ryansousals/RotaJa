@@ -1,5 +1,5 @@
 import { CircleHelp, LogOut } from 'lucide-react';
-import { nomes } from '../aplicacao/navegacao.js';
+import { nomePagina } from '../aplicacao/navegacao.js';
 import { Marca } from '../componentes/Marca.jsx';
 
 const perfis = {
@@ -8,8 +8,6 @@ const perfis = {
   REMETENTE: 'Empresa',
   ENTREGADOR: 'Entregador',
 };
-
-const rotuloEntregas = { REMETENTE: 'Minhas chamadas', ENTREGADOR: 'Minhas corridas' };
 
 export function MenuLateral({ menu, usuario, nav, atual, definirMenu, online, saindo, sair }) {
   const fechar = () => definirMenu(false);
@@ -27,9 +25,7 @@ export function MenuLateral({ menu, usuario, nav, atual, definirMenu, online, sa
             className={atual === pagina ? 'selecionado' : ''}
           >
             <Icone size={17} />
-            {pagina === 'entregas'
-              ? (rotuloEntregas[usuario.tp_usr] ?? nomes.entregas)
-              : nomes[pagina]}
+            {nomePagina(pagina, usuario)}
           </a>
         ))}
       </nav>

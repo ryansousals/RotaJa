@@ -24,7 +24,7 @@ async function login(page, email, password) {
 test('operação, cliente e entregador completam um pedido real pelo frontend', async ({ page, browser }) => {
     await login(page, process.env.ADMIN_EMAIL, process.env.ADMIN_SENHA);
     await expect(page.getByRole('button', { name: 'Nova chamada' })).toHaveCount(0);
-    await page.getByRole('link', { name: 'Empresas parceiras', exact: true }).click();
+    await page.getByRole('link', { name: 'Empresas', exact: true }).click();
     await page.getByRole('button', { name: 'Cadastrar empresa' }).click();
     await page.getByLabel('Nome do responsável').fill('Loja Web ' + sufixo);
     await page.getByLabel('E-mail de acesso').fill(lojaEmail);
@@ -64,7 +64,7 @@ test('operação, cliente e entregador completam um pedido real pelo frontend', 
     await page.getByLabel('UF').fill('PI');
     await page.getByRole('button', { name: 'Salvar cadastro' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.getByRole('link', { name: 'Empresas parceiras', exact: true }).click();
+    await page.getByRole('link', { name: 'Empresas', exact: true }).click();
     await page.getByRole('row').filter({ hasText: 'Loja Web ' + sufixo }).getByRole('button', { name: 'Taxas por bairro' }).click();
     await page.getByRole('dialog').getByLabel('Bairro', { exact: false }).selectOption({ label: 'Bairro Web ' + sufixo });
     await page.getByLabel('Taxa de entrega (R$)').fill('9.00');
@@ -80,7 +80,7 @@ test('operação, cliente e entregador completam um pedido real pelo frontend', 
         await cliente.reload();
         await expect(cliente.getByRole('heading', { name: 'Resumo da minha loja' })).toBeVisible();
         await cliente.getByRole('link', { name: 'Minhas chamadas', exact: true }).click();
-        await expect(cliente.getByRole('link', { name: 'Empresas parceiras' })).toHaveCount(0);
+        await expect(cliente.getByRole('link', { name: 'Empresas' })).toHaveCount(0);
         const acesso = await cliente.request.get('/api/usuarios');
         expect(acesso.status()).toBe(403);
         await cliente.getByRole('button', { name: 'Nova chamada' }).click();
@@ -126,7 +126,7 @@ test('operação, cliente e entregador completam um pedido real pelo frontend', 
         await expect(cliente.getByText('Destinatário Web ' + sufixo, { exact: true })).toBeVisible();
         await cliente.getByRole('button', { name: 'Sair da conta' }).click();
         await cliente.reload();
-        await expect(cliente.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible();
+        await expect(cliente.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible();
     }
     finally {
         await clienteContexto.close();
@@ -136,7 +136,7 @@ test('operação, cliente e entregador completam um pedido real pelo frontend', 
 test('layout de login se adapta a uma tela de celular', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: 'resultados-testes/login-mobile.png', fullPage: true });
 });
@@ -184,7 +184,7 @@ test('caixa e repasse são gerados e conferidos pelas telas financeiras', async 
 });
 test('portal da empresa mostra indicadores, tarifas protegidas e cadastro no celular', async ({ page }) => {
     await page.goto('/empresa');
-    await expect(page.getByRole('heading', { name: 'Acesso da empresa' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Empresa', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.getByLabel('E-mail', { exact: true }).fill(lojaEmail);
     await page.getByLabel('Senha', { exact: true }).fill(senha);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
@@ -202,10 +202,10 @@ test('portal da empresa mostra indicadores, tarifas protegidas e cadastro no cel
     await expect(page.getByRole('button', { name: /Salvar|Editar/ })).toHaveCount(0);
     await page.getByRole('link', { name: 'Minha empresa', exact: true }).click();
     await expect(page.getByText(lojaEmail, { exact: true })).toBeVisible();
-    await page.getByRole('link', { name: 'Resumo da loja', exact: true }).click();
+    await page.getByRole('link', { name: 'Resumo', exact: true }).click();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect.poll(async () => { const b = await page.locator('.sidebar').boundingBox(); return b ? b.x + b.width : 1; }).toBeLessThanOrEqual(0);
+    await expect.poll(async () => { const b = await page.locator('.menu').boundingBox(); return b ? b.x + b.width : 1; }).toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: 'resultados-testes/portal-empresa-mobile.png', fullPage: true });
     await page.getByRole('link', { name: 'Nova chamada', exact: true }).click();
@@ -230,7 +230,7 @@ test('administrador confirma pausa geral e exclusão preservando o histórico', 
         if (cfg.st_emp_lig !== inicial.st_emp_lig)
             await page.request.patch('/api/sistema/empresas', { data: { st_emp_lig: inicial.st_emp_lig, versao: cfg.versao } });
     }
-    await page.getByRole('link', { name: 'Empresas parceiras', exact: true }).click();
+    await page.getByRole('link', { name: 'Empresas', exact: true }).click();
     await page.getByRole('button', { name: 'Excluir empresa Loja Web ' + sufixo, exact: true }).click();
     await expect(page.getByText(/histórico preservado/)).toBeVisible();
     await page.getByRole('button', { name: 'Confirmar exclusão', exact: true }).click();

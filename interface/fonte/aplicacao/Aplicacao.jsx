@@ -123,7 +123,7 @@ export function Aplicacao() {
         sair={sair}
       />
       <div className="principal">
-        <Cabecalho atual={atual} definirMenu={definirMenu} />
+        <Cabecalho atual={atual} usuario={usuario} definirMenu={definirMenu} />
         <main className="conteudo">
           {usuario.tp_usr === 'ADMINISTRADOR' && <ControleSistema />}
           {(atual === 'entregas' || atual === 'nova-chamada') && (

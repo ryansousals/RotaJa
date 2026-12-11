@@ -75,6 +75,7 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Excluir entregador ' + nome, exact: true })).toHaveCount(0);
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Abrir menu' }).click();
     await expect(page.getByRole('button', { name: 'Sair da conta' })).toBeVisible();
     await page.getByRole('button', { name: 'Sair da conta' }).click();
     await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible();
