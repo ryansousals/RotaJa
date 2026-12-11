@@ -1,4 +1,4 @@
-# Publicação gratuita de avaliação: Render + Neon
+# Publicação: Render + Neon
 
 ## Instalação publicada
 
@@ -14,7 +14,7 @@
 
 As credenciais administrativas são as mesmas configuradas localmente no momento da publicação. Não estão documentadas nem versionadas. Os valores de conexão foram inseridos nas variáveis privadas do Render.
 
-Esta opção dispensa a criação de uma máquina Oracle. Usa Render Web Service Free, Render Key Value Free e Neon Free. Não crie PostgreSQL gratuito no Render: ele expira em 30 dias. O serviço web dorme após 15 minutos sem tráfego e pode demorar cerca de um minuto para voltar. O Redis gratuito perde sessões e posições GPS temporárias ao reiniciar; pedidos e finanças permanecem no PostgreSQL. A própria Render desaconselha o plano gratuito para produção.
+Usa Render Web Service Free, Render Key Value Free e Neon Free. Não crie PostgreSQL gratuito no Render: ele expira em 30 dias. O serviço web dorme após 15 minutos sem tráfego e pode demorar cerca de um minuto para voltar. O Redis gratuito perde sessões e posições GPS temporárias ao reiniciar; pedidos e finanças permanecem no PostgreSQL. A própria Render desaconselha o plano gratuito para produção.
 
 ## 1. Banco no Neon
 
@@ -37,7 +37,7 @@ Confira que os dois serviços estão no plano Free antes de aplicar. O projeto u
 
 O Docker compila a interface e a API. Ao iniciar, aplica migrações e cria administrador/bairros sem copiar dados locais. A URL `https://…onrender.com` aparece no painel. Ela serve o site, `/api` e `/socket.io` no mesmo endereço. HTTPS é gerenciado pela Render. O nome exato da URL pode ter um sufixo.
 
-Teste `/api/saude`, login, logout e conexão em tempo real. Cadastre uma loja e entregador de avaliação antes de usar o fluxo de entrega. O computador local pode ficar desligado. Não se configura Caddy nem `compose.producao.yml` nessa modalidade.
+Teste `/api/saude`, login, logout e conexão em tempo real. Cadastre uma loja e entregador de avaliação antes de usar o fluxo de entrega. O computador local pode ficar desligado.
 
 Se usar domínio próprio depois, defina WEB_ORIGINS com o endereço HTTPS exato (ou lista separada por vírgula) e publique novamente. Sem essa variável, a aplicação aceita a URL RENDER_EXTERNAL_URL fornecida pela hospedagem.
 
