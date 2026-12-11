@@ -1,8 +1,8 @@
 import { acumularMovimentos, disponibilidade, exigirDiaAberto } from './movimentos.js';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
-import { banco, transacao } from '../servicos.js';
-import { calcularCaixa, Falha, operador } from '../dominio/regras.js';
+import { banco, transacao } from '../base/banco.js';
+import { calcularCaixa, Falha, operador } from '../base/regras.js';
 import { conferirCaixa } from './conferencia.js';
 const moeda = z.string().regex(/^\d{1,9}(\.\d{1,2})?$/),
   ajuste = z.string().regex(/^-?\d{1,9}(\.\d{1,2})?$/);

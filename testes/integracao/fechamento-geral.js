@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import assert from 'node:assert/strict';
-import { banco } from '../../servidor/servicos.js';
-import { encerrarGeral } from "../../servidor/caixa/rotas-registro.js";
+import { banco } from '../../servidor/base/banco.js';
+import { encerrarGeral } from "../../servidor/caixa/registro.js";
 import { exigirDiaAberto } from "../../servidor/caixa/movimentos.js";
 const rollback = new Error('ROLLBACK_TESTE');
 try {

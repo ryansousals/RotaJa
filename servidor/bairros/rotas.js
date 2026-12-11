@@ -1,7 +1,11 @@
 import { z } from 'zod';
-import { Falha, operador } from '../dominio/regras.js';
-import { banco } from '../servicos.js';
-import { ator } from '../seguranca/permissoes.js';
+import { banco, transacao } from '../base/banco.js';
+import { Falha, operador } from '../base/regras.js';
+import { ator } from '../base/permissoes.js';
+
+const id = z.string().uuid();
+const moeda = z.string().regex(/^\d{1,9}(\.\d{1,2})?$/);
+
 export function registrarBairros(aplicacao) {
   aplicacao.get('/bairros', async (_req, resposta) => {
     const a = ator(resposta);
@@ -65,6 +69,53 @@ export function registrarBairros(aplicacao) {
     resposta.status(201).json(
       await banco.bai_bairros.create({
         data: dados,
+      }),
+    );
+  });
+  aplicacao.delete('/bairros/:id', async (requisicao, resposta) => {
+    if (ator(resposta).tp_usr !== 'ADMINISTRADOR')
+      throw new Falha(403, 'Somente o administrador pode excluir bairros');
+    const id_bai = id.parse(requisicao.params.id);
+    await transacao(async (tx) => {
+      const bairro = await tx.bai_bairros.findUniqueOrThrow({
+        where: {
+          id_bai,
+        },
+      });
+      if (!bairro.dt_exc)
+        await tx.bai_bairros.update({
+          where: {
+            id_bai,
+          },
+          data: {
+            st_atv: false,
+            dt_exc: new Date(),
+          },
+        });
+    });
+    resposta.sendStatus(204);
+  });
+  aplicacao.patch('/bairros/:id', async (requisicao, resposta) => {
+    if (ator(resposta).tp_usr !== 'ADMINISTRADOR')
+      throw new Falha(403, 'Somente o administrador altera bairros e tarifas');
+    resposta.json(
+      await banco.bai_bairros.update({
+        where: {
+          id_bai: id.parse(requisicao.params.id),
+          dt_exc: null,
+        },
+        data: z
+          .object({
+            nom_bai: z.string().min(2).optional(),
+            vlr_tx_ent: moeda.optional(),
+            vlr_ganho_ent: moeda.optional(),
+            vlr_tx_ret: moeda.optional(),
+            vlr_ganho_ret: moeda.optional(),
+            st_sob_consulta: z.boolean().optional(),
+            st_atv: z.boolean().optional(),
+          })
+          .strict()
+          .parse(requisicao.body),
       }),
     );
   });

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { Prisma } from '@prisma/client';
-import { Falha } from '../dominio/regras.js';
-import { novoPedido } from '../validacoes/novo-pedido.js';
-import { transacao } from '../banco/transacao.js';
+import { Falha } from '../base/regras.js';
+import { novoPedido } from './validacao.js';
+import { transacao } from '../base/banco.js';
 export async function criarPedido(ator, entrada, idAutor = ator.id_usr) {
   if (ator.tp_usr !== 'REMETENTE')
     throw new Falha(403, 'Apenas remetentes abrem chamados neste endpoint');

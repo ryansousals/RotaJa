@@ -1,4 +1,4 @@
-import { banco } from '../servicos.js';
+import { banco } from '../base/banco.js';
 export function criarPublicador(io) {
   function publicar(p) {
     // Apenas metadados: dados pessoais são consultados via HTTP com autorização atual.

@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { Falha, operador } from '../dominio/regras.js';
-import { banco, despachar } from '../servicos.js';
+import { Falha, operador } from '../base/regras.js';
+import { banco } from '../base/banco.js';
+import { despachar } from './despachar.js';
 export function registrarTempoReal(
   io,
   { redis, autenticar, chaveSessao, tokenRequisicao, publicar },

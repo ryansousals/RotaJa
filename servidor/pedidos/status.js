@@ -1,7 +1,7 @@
 import { st_pedido } from '@prisma/client';
 import { z } from 'zod';
-import { Falha, operador, proximos } from '../dominio/regras.js';
-import { transacao } from '../banco/transacao.js';
+import { Falha, operador, proximos } from '../base/regras.js';
+import { transacao } from '../base/banco.js';
 export async function mudarStatus(ator, entrada) {
   const d = z
     .object({

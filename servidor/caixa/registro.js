@@ -1,8 +1,8 @@
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { banco, transacao } from '../servicos.js';
-import { operador, Falha } from '../dominio/regras.js';
-import { previaCaixa } from './rotas-diarias.js';
+import { banco, transacao } from '../base/banco.js';
+import { operador, Falha } from '../base/regras.js';
+import { previaCaixa } from './diario.js';
 import {
   acumularMovimentos,
   disponibilidade,

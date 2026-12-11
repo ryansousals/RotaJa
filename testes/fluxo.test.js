@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { proximos } from "../servidor/dominio/regras.js";
+import { proximos } from "../servidor/base/regras.js";
 test('fluxo exige aceite e recolhimento antes de finalizar', () => {
   assert.deepEqual(proximos.PRONTO, ['ATRIBUIDO', 'CANCELADO']);
   assert.deepEqual(proximos.ATRIBUIDO, ['ACEITO', 'CANCELADO']);

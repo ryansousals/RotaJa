@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { Falha } from '../dominio/regras.js';
+import { Falha } from '../base/regras.js';
 export const vazio = () => ({
   dinheiro: '0.00',
   cartao: '0.00',

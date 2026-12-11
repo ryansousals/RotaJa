@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { Falha, operador } from '../dominio/regras.js';
-import { transacao } from '../banco/transacao.js';
+import { Falha, operador } from '../base/regras.js';
+import { transacao } from '../base/banco.js';
 export async function despachar(ator, entrada) {
   if (!operador(ator.tp_usr)) throw new Falha(403, 'Acesso restrito à operação');
   const d = z

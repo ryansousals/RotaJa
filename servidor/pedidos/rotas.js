@@ -1,9 +1,14 @@
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { Falha, operador } from '../dominio/regras.js';
-import { banco, criarPedido, mudarStatus, transacao } from '../servicos.js';
-import { ator, exigirOperador } from '../seguranca/permissoes.js';
-export function registrarPedidos(aplicacao, { publicar }) {
+import { banco, transacao } from '../base/banco.js';
+import { Falha, operador } from '../base/regras.js';
+import { ator, exigirOperador } from '../base/permissoes.js';
+import { criarPedido } from './criar.js';
+import { mudarStatus } from './status.js';
+
+const id = z.string().uuid();
+
+export function registrarPedidos(aplicacao, { redis, publicar }) {
   aplicacao.post('/pedidos', async (requisicao, resposta) => {
     const p = await criarPedido(ator(resposta), requisicao.body);
     publicar(p);
@@ -270,5 +275,53 @@ export function registrarPedidos(aplicacao, { publicar }) {
     });
     publicar(p);
     resposta.json(p);
+  });
+  aplicacao.get('/painel', async (_req, resposta) => {
+    const a = ator(resposta);
+    const escopo = operador(a.tp_usr)
+      ? {}
+      : a.tp_usr === 'REMETENTE'
+        ? {
+            id_usr: a.id_usr,
+          }
+        : {
+            entregador: {
+              id_usr: a.id_usr,
+            },
+          };
+    const grupos = await banco.ped_pedidos.groupBy({
+      by: ['st_ped'],
+      where: escopo,
+      _count: true,
+    });
+    resposta.json({
+      estados: Object.fromEntries(grupos.map((g) => [g.st_ped, g._count])),
+      total: grupos.reduce((s, g) => s + g._count, 0),
+    });
+  });
+  aplicacao.get('/pedidos/:id/gps', async (requisicao, resposta) => {
+    const a = ator(resposta),
+      id_ped = id.parse(requisicao.params.id);
+    const p = await banco.ped_pedidos.findFirst({
+      where: {
+        id_ped,
+        ...(operador(a.tp_usr)
+          ? {}
+          : a.tp_usr === 'REMETENTE'
+            ? {
+                id_usr: a.id_usr,
+              }
+            : {
+                entregador: {
+                  id_usr: a.id_usr,
+                },
+              }),
+      },
+    });
+    if (!p) throw new Falha(404, 'Pedido não encontrado');
+    const posicao = ['CONCLUIDO', 'CANCELADO', 'PRONTO', 'ATRIBUIDO'].includes(p.st_ped)
+      ? null
+      : await redis.get(`gps:${id_ped}`);
+    resposta.json(posicao ? JSON.parse(posicao) : null);
   });
 }

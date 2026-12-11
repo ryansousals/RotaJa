@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Prisma } from '@prisma/client';
-import { calcularCaixa, proximos } from "../servidor/dominio/regras.js";
+import { calcularCaixa, proximos } from "../servidor/base/regras.js";
 const valor = n => new Prisma.Decimal(n);
 test('dez corridas: mil reais recebidos menos setenta de ganhos', () => {
   const c = calcularCaixa(Array.from({

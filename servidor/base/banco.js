@@ -1,5 +1,6 @@
-import { Prisma } from '@prisma/client';
-import { banco } from './cliente.js';
+import { Prisma, PrismaClient } from '@prisma/client';
+
+export const banco = new PrismaClient();
 export async function transacao(fn) {
   for (let tentativa = 0; ; tentativa++) {
     try {

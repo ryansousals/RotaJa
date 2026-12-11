@@ -2,9 +2,9 @@ import { randomBytes, createHash } from 'node:crypto';
 import { compare } from 'bcryptjs';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
-import { Falha, operador } from '../dominio/regras.js';
-import { banco } from '../servicos.js';
-import { validarAcessoEmpresa } from '../empresas/controle.js';
+import { Falha, operador } from '../base/regras.js';
+import { banco } from '../base/banco.js';
+import { validarAcessoEmpresa } from '../empresas/acesso.js';
 export function registrarAutenticacao(aplicacao, { redis, io, origens }) {
   const chaveSessao = (token) => `sessao:${createHash('sha256').update(token).digest('hex')}`;
   const tokenRequisicao = (requisicao) =>
@@ -118,6 +118,23 @@ export function registrarAutenticacao(aplicacao, { redis, io, origens }) {
     } catch (e) {
       proximo(e);
     }
+  });
+  aplicacao.get('/autenticacao/eu', async (_req, resposta) => {
+    resposta.json(
+      await banco.usr_usuarios.findUniqueOrThrow({
+        where: {
+          id_usr: ator(resposta).id_usr,
+        },
+        select: {
+          id_usr: true,
+          nom_usr: true,
+          eml_usr: true,
+          tp_usr: true,
+          empresa: true,
+          entregador: true,
+        },
+      }),
+    );
   });
   return {
     autenticar,

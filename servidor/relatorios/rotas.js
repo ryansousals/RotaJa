@@ -1,7 +1,7 @@
 import { Prisma, st_pedido } from '@prisma/client';
 import { z } from 'zod';
-import { banco } from '../servicos.js';
-import { Falha, operador } from '../dominio/regras.js';
+import { banco } from '../base/banco.js';
+import { Falha, operador } from '../base/regras.js';
 const D = (v = 0) => new Prisma.Decimal(v);
 const soma = (itens, fn) => itens.reduce((a, p) => a.plus(fn(p)), D());
 export function registrarRelatorios(aplicacao) {

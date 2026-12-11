@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { Falha } from '../dominio/regras.js';
-import { banco } from '../servicos.js';
-import { ator } from '../seguranca/permissoes.js';
+import { banco } from '../base/banco.js';
+import { Falha } from '../base/regras.js';
+import { ator } from '../base/permissoes.js';
+
 export function registrarRastreamento(aplicacao, { redis, io }) {
   aplicacao.post('/gps', async (requisicao, resposta) => {
     const a = ator(resposta);

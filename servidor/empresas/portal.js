@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { banco } from '../servicos.js';
-import { Falha } from '../dominio/regras.js';
+import { banco } from '../base/banco.js';
+import { Falha } from '../base/regras.js';
 export function registrarPortal(aplicacao) {
   aplicacao.get('/portal/resumo', async (requisicao, respostaHttp) => {
     const ator = respostaHttp.locals.ator;

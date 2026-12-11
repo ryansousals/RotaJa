@@ -1,7 +1,7 @@
-import { exigirDiaAberto } from './movimentos.js';
+import { exigirDiaAberto } from '../caixa/movimentos.js';
 import { z } from 'zod';
-import { calcularCaixa, Falha, operador } from '../dominio/regras.js';
-import { transacao } from '../banco/transacao.js';
+import { calcularCaixa, Falha, operador } from '../base/regras.js';
+import { transacao } from '../base/banco.js';
 export async function fecharCaixa(ator, entrada) {
   const d = z
     .object({

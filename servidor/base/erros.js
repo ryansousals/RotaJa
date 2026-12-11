@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
-import { Falha } from '../dominio/regras.js';
+import { Falha } from './regras.js';
 export function registrarErros(aplicacao) {
   aplicacao.use((erro, _req, resposta, _next) => {
     if (erro instanceof ZodError) {
