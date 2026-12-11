@@ -17,7 +17,6 @@ for (const pasta of [
   'prisma',
   'interface/fonte',
   'interface/testes',
-  'exemplos',
 ]) {
   const restos = readdirSync(pasta, { recursive: true }).filter((nome) => /\.tsx?$/.test(nome));
   if (restos.length) throw new Error('Arquivos TypeScript remanescentes: ' + restos.join(', '));

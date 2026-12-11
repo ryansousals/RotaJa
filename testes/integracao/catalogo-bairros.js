@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import assert from 'node:assert/strict';
 import {PrismaClient} from '@prisma/client';
-import {semearBairros,bairrosOficiais} from '../prisma/semear-bairros.js';
+import {semearBairros,bairrosOficiais} from '../../prisma/semear-bairros.js';
 const banco=new PrismaClient();
 try{
   assert.equal(bairrosOficiais.length,59);

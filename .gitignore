@@ -18,3 +18,8 @@ entrega/
 publicacao/
 resultados-testes/
 .neon
+
+# Ferramentas de IA locais
+.agents/
+.codex/
+skills-lock.json
