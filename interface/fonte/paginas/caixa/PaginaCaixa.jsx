@@ -11,7 +11,7 @@ import { Abrir } from './formularios/FormularioAbertura.jsx';
 import { Fechar } from './formularios/FormularioFechamento.jsx';
 import { TabelaCaixas } from './componentes/TabelaCaixas.jsx';
 import { ResumoGeral } from './componentes/ResumoGeral.jsx';
-import { Movimentos } from './componentes/TabelaMovimentos.jsx';
+import { RegistroTroco } from './componentes/RegistroTroco.jsx';
 import { Lancar } from './formularios/FormularioMovimento.jsx';
 import { inicial } from './configuracao-registro.js';
 export function CaixaDiario({ usuario }) {
@@ -30,7 +30,6 @@ export function CaixaDiario({ usuario }) {
     [parcial, definirParcial] = useState(null),
     [visao, definirVisao] = useState(null),
     [detalhe, definirDetalhe] = useState(null),
-    [mov, definirMov] = useState(false),
     [geral, definirGeral] = useState(false);
   const atualizar = () => definirRev((x) => x + 1);
   useEffect(() => {
@@ -331,23 +330,7 @@ export function CaixaDiario({ usuario }) {
           />
         )}
         {aba === 'troco' && (
-          <>
-            <div className="secao-cab">
-              <h2>Entradas e saídas de troco</h2>
-              <button
-                className="btn primario"
-                disabled={!dados.pendentes.length}
-                onClick={() => definirMov(true)}
-              >
-                Registrar troco
-              </button>
-            </div>
-            <Movimentos lista={dados.movimentos.filter((m) => m.tp_mov !== 'PARCIAL')} />
-            <p className="nota-relatorio">
-              Entrada aumenta o dinheiro em poder do entregador; saída registra a devolução para a
-              central. Não são receita de entregas.
-            </p>
-          </>
+          <RegistroTroco pendentes={dados.pendentes} atualizarCaixa={atualizar} />
         )}
         {aba === 'geral' && dados.geral && (
           <>
@@ -413,17 +396,12 @@ export function CaixaDiario({ usuario }) {
           }}
         />
       )}
-      {(parcial || mov) && (
+      {parcial && (
         <Lancar
-          tipo={parcial ? 'PARCIAL' : 'TROCO_ENTRADA'}
-          aberturas={parcial ? [parcial] : dados.pendentes}
-          sair={() => {
-            definirParcial(null);
-            definirMov(false);
-          }}
+          aberturas={[parcial]}
+          sair={() => definirParcial(null)}
           pronto={() => {
             definirParcial(null);
-            definirMov(false);
             atualizar();
           }}
         />

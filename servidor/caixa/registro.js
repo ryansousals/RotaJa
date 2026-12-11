@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { banco, transacao } from '../base/banco.js';
 import { operador, Falha } from '../base/regras.js';
 import { previaCaixa } from './diario.js';
+import { restanteTroco } from './troco.js';
 import {
   acumularMovimentos,
   disponibilidade,
@@ -289,7 +290,8 @@ export function registrarCaixaRegistro(aplicacao) {
         chave_idem: z.string().uuid(),
         tp_mov: z.enum(['TROCO_ENTRADA', 'TROCO_SAIDA', 'PARCIAL']),
         valores: recebimentos,
-        obs_mov: z.string().trim().min(3).max(2000),
+        obs_mov: z.string().trim().max(2000).default(''),
+        id_trc: z.string().uuid().optional(),
       })
       .strict()
       .parse(requisicao.body);
@@ -316,6 +318,14 @@ export function registrarCaixaRegistro(aplicacao) {
             throw new Falha(409, 'Chave utilizada por outro lançamento');
           return anterior;
         }
+        if (f.tp_mov === 'TROCO_ENTRADA' && !f.id_trc)
+          throw new Falha(422, 'Escolha o registro de troco de onde sai o valor');
+        if (
+          f.tp_mov === 'TROCO_ENTRADA' &&
+          new Prisma.Decimal(f.valores.dinheiro).gt(await restanteTroco(tx, f.id_trc))
+        )
+          throw new Falha(422, 'Valor maior que o troco restante');
+        if (f.tp_mov === 'PARCIAL') delete f.id_trc;
         const d = await previaCaixa(tx, f.id_ab, a, new Date());
         await exigirDiaAberto(tx, new Date());
         const disponivel = {

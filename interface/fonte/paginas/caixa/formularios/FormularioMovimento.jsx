@@ -4,15 +4,12 @@ import { Modal } from '../../../componentes/Modal.jsx';
 import { Formulario } from '../../../componentes/Formulario.jsx';
 import { Campo } from '../../../componentes/Campo.jsx';
 import { nomes } from '../configuracao-registro.js';
-export function Lancar({ tipo, aberturas, sair, pronto }) {
+export function Lancar({ aberturas, sair, pronto }) {
   const [chave] = useState(() => crypto.randomUUID()),
     [erro, definirErro] = useState(''),
     [ocupado, definirOcupado] = useState(false);
   return (
-    <Modal
-      titulo={tipo === 'PARCIAL' ? 'Registrar acerto parcial' : 'Registrar troco'}
-      fechar={sair}
-    >
+    <Modal titulo="Registrar acerto parcial" fechar={sair}>
       <Formulario
         erro={erro}
         ocupado={ocupado}
@@ -23,7 +20,7 @@ export function Lancar({ tipo, aberturas, sair, pronto }) {
             await api('/caixa-registro/movimentos', {
               id_ab: d.id_ab,
               chave_idem: chave,
-              tp_mov: tipo === 'PARCIAL' ? tipo : d.tp_mov,
+              tp_mov: 'PARCIAL',
               valores: { dinheiro: d.dinheiro, cartao: d.cartao ?? '0' },
               obs_mov: d.obs_mov,
             });
@@ -45,16 +42,7 @@ export function Lancar({ tipo, aberturas, sair, pronto }) {
             ))}
           </select>
         </label>
-        {tipo !== 'PARCIAL' && (
-          <label className="campo">
-            <span>Movimento de troco</span>
-            <select name="tp_mov">
-              <option value="TROCO_ENTRADA">Entregar troco ao motoboy</option>
-              <option value="TROCO_SAIDA">Receber troco de volta</option>
-            </select>
-          </label>
-        )}
-        {(tipo === 'PARCIAL' ? Object.keys(nomes) : ['dinheiro']).map((k) => (
+        {Object.keys(nomes).map((k) => (
           <Campo key={k} nome={k} titulo={nomes[k]} tipo="number" passo="0.01" min="0" valor="0" />
         ))}
         <Campo nome="obs_mov" titulo="Observação / comprovante" />

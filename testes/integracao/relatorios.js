@@ -170,8 +170,11 @@ try {
       });
   }
   const dia = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Fortaleza' });
+  const troco = await call('/trocos', admin, { vlr_trc: '25' }, 201);
+  await call('/trocos', moto, { vlr_trc: '25' }, 403);
   const movimento = (tp_mov, dinheiro, cartao = '0') => ({
     id_ab: ab.id_ab,
+    ...(tp_mov === 'TROCO_ENTRADA' ? { id_trc: troco.id_trc } : {}),
     chave_idem: randomUUID(),
     tp_mov,
     valores: { dinheiro, cartao },
@@ -189,6 +192,15 @@ try {
     409,
   );
   await call('/caixa-registro/movimentos', admin, movimento('TROCO_SAIDA', '10'), 201);
+  await call('/caixa-registro/movimentos', admin, movimento('TROCO_ENTRADA', '10'), 422);
+  const hojeTroco = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Fortaleza' });
+  const registro = (
+    await call('/trocos?' + new URLSearchParams({ inicio: hojeTroco, fim: hojeTroco }), admin)
+  ).find((x) => x.id_trc === troco.id_trc);
+  assert.equal(registro.contabilizado, '20.00');
+  assert.equal(registro.restante, '5.00');
+  await call('/trocos/' + troco.id_trc, admin, { vlr_trc: '15' }, 422, 'PUT');
+  await call('/trocos/' + troco.id_trc, admin, { vlr_trc: '30' }, 200, 'PUT');
   await call('/caixa-registro/movimentos', admin, movimento('PARCIAL', '30', '20'), 201);
   const painel = await call(
     '/caixa-registro?' + new URLSearchParams({ dia, id_ent: ent.id_ent }),

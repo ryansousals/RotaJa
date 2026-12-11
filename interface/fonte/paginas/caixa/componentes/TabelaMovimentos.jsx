@@ -10,9 +10,7 @@ export function Movimentos({ lista }) {
             <th>Entregador</th>
             <th>Tipo</th>
             <th>Dinheiro</th>
-            <th>Pix</th>
             <th>Cartão</th>
-            <th>Online</th>
             <th>Observação / autor</th>
           </tr>
         </thead>
@@ -22,7 +20,7 @@ export function Movimentos({ lista }) {
               <td>{data(m.dt_mov)}</td>
               <td>{m.abertura.entregador.usuario.nom_usr}</td>
               <td>{tipoMov[m.tp_mov]}</td>
-              {['dinheiro', 'pix', 'cartao', 'online'].map((k) => (
+              {['dinheiro', 'cartao'].map((k) => (
                 <td key={k}>{reais(m.valores[k])}</td>
               ))}
               <td>

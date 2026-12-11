@@ -75,6 +75,7 @@ model usr_usuarios {
   aberturas_caixa ab_aberturas_caixa[]
   movimentos_caixa mov_movimentos_caixa[]
   fechamentos_gerais ger_fechamentos_caixa[]
+  trocos trc_trocos[]
 }
 
 model emp_empresas {
@@ -285,7 +286,9 @@ model mov_movimentos_caixa {
  valores Json
  obs_mov String
  dt_mov DateTime @default(now()) @banco.Timestamptz(3)
+ id_trc String? @banco.Uuid
  abertura ab_aberturas_caixa @relation(fields:[id_ab],references:[id_ab])
+ troco trc_trocos? @relation(fields:[id_trc],references:[id_trc])
  autor usr_usuarios @relation(fields:[id_usr],references:[id_usr])
  @@index([id_ab,dt_mov])
 }
@@ -302,4 +305,16 @@ model ger_fechamentos_caixa {
 model cfg_cargas {
   id_carga String @id
   dt_cad DateTime @default(now()) @banco.Timestamptz(3)
+}
+
+// Troco total separado pela central; cada entrega ao entregador desconta do restante.
+model trc_trocos {
+  id_trc     String                 @id @default(uuid()) @banco.Uuid
+  vlr_trc    Decimal                @banco.Decimal(12, 2)
+  obs_trc    String                 @default("")
+  dt_trc     DateTime               @default(now()) @banco.Timestamptz(3)
+  id_usr     String                 @banco.Uuid
+  autor      usr_usuarios           @relation(fields: [id_usr], references: [id_usr])
+  movimentos mov_movimentos_caixa[]
+  @@index([dt_trc])
 }

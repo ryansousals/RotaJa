@@ -61,13 +61,20 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
     .selectOption({ label: nome });
   await page.getByRole('tab', { name: 'Registro de Troco', exact: true }).click();
   await page.getByRole('button', { name: 'Registrar troco', exact: true }).click();
-  await page.getByRole('dialog').getByLabel('Dinheiro', { exact: false }).fill('20');
-  await page.getByLabel('Observação / comprovante').fill('Troco de teste visual');
-  await page.getByRole('button', { name: 'Salvar lançamento', exact: true }).click();
+  await page.getByLabel('Valor do troco').fill('50');
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(
-    page.getByRole('cell', { name: 'Troco de teste visual Administrador', exact: true }),
-  ).toBeVisible();
+  await page
+    .getByRole('row')
+    .filter({ hasText: 'R$ 50,00' })
+    .first()
+    .getByRole('button', { name: 'Entregar troco ao entregador' })
+    .click();
+  await page.getByRole('dialog').getByLabel('Entregador', { exact: false }).selectOption({ label: nome });
+  await page.getByRole('dialog').getByLabel('Valor', { exact: false }).fill('20');
+  await page.getByRole('button', { name: 'Entregar', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('row').filter({ hasText: 'R$ 20,00' }).first()).toContainText('R$ 30,00');
   await page.getByRole('tab', { name: 'Fech. Pendentes', exact: true }).click();
   await page.getByRole('button', { name: 'Registrar parcial de ' + nome, exact: true }).click();
   await page.getByRole('dialog').getByLabel('Dinheiro', { exact: false }).fill('10');
