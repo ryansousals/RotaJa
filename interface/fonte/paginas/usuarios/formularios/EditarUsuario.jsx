@@ -48,8 +48,8 @@ export function DadosUsuario({ registro, fechar, pronto, perfil = 'CLIENTES' }) 
         <Campo
           titulo={
             registro
-              ? 'Nova senha (opcional, mínimo 16 caracteres)'
-              : 'Senha inicial (mínimo 16 caracteres)'
+              ? 'Nova senha (opcional, mínimo 5 caracteres)'
+              : 'Senha inicial (mínimo 5 caracteres)'
           }
           nome="senha"
           tipo="password"

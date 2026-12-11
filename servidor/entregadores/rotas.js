@@ -12,7 +12,7 @@ const usuario = z.object({
     .trim()
     .email()
     .transform((v) => v.toLowerCase()),
-  senha: z.string().min(16).max(100),
+  senha: z.string().min(5).max(100),
 });
 
 export function registrarEntregadores(aplicacao, { io }) {

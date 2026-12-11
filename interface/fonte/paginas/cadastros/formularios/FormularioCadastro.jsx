@@ -84,7 +84,7 @@ export function CadastroForm({ pagina, registro, usuario, fechar, pronto }) {
             <Campo titulo="Nome do responsável" nome="nom_usr" />
             <Campo titulo="E-mail de acesso" nome="eml_usr" tipo="email" />
             <Campo
-              titulo="Senha inicial (mínimo 16 caracteres)"
+              titulo="Senha inicial (mínimo 5 caracteres)"
               nome="senha"
               tipo="password"
               padrao=".{16,100}"

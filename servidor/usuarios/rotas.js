@@ -20,7 +20,7 @@ export function registrarUsuarios(aplicacao, { redis, io }) {
       .object({
         nom_usr: z.string().min(3).max(150),
         eml_usr: z.string().email(),
-        senha: z.string().min(16).max(100),
+        senha: z.string().min(5).max(100),
         tp_usr: z.enum(['ADMINISTRADOR', 'OPERADOR', 'REMETENTE', 'ENTREGADOR']),
       })
       .parse(requisicao.body);
@@ -173,7 +173,7 @@ export function registrarUsuarios(aplicacao, { redis, io }) {
           .max(254)
           .transform((v) => v.toLowerCase())
           .optional(),
-        senha: z.string().min(16).max(100).optional(),
+        senha: z.string().min(5).max(100).optional(),
         st_atv: z.boolean().optional(),
       })
       .strict()
