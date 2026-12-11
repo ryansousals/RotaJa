@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Falha, operador } from '../base/regras.js';
 import { banco } from '../base/banco.js';
 import { validarAcessoEmpresa } from '../empresas/acesso.js';
+import { ator } from '../base/permissoes.js';
 export function registrarAutenticacao(aplicacao, { redis, io, origens }) {
   const chaveSessao = (token) => `sessao:${createHash('sha256').update(token).digest('hex')}`;
   const tokenRequisicao = (requisicao) =>
