@@ -1,6 +1,6 @@
 import { ConfirmarExclusao } from './modais/ConfirmarExclusao.jsx';
 import { useEffect, useState } from 'react';
-import { Pencil, Plus, Search, ShieldCheck, ToggleLeft, ToggleRight, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Search, ToggleLeft, ToggleRight, Trash2 } from 'lucide-react';
 import { api } from '../../servicos/cliente-api.js';
 import { reais } from '../../utilitarios/formatacao.js';
 import { Vazio } from '../../componentes/Vazio.jsx';
@@ -16,8 +16,7 @@ export function Cadastros({ pagina, usuario, avisar, atualizar, revisao }) {
     [ocupado, definirOcupado] = useState(false);
   const [excluir, definirExcluir] = useState(null);
   const [tarifas, definirTarifas] = useState(null);
-  const c = config[pagina],
-    Icone = c.icone;
+  const c = config[pagina];
   useEffect(() => {
     definirBusca('');
     definirForm(null);
@@ -69,9 +68,7 @@ export function Cadastros({ pagina, usuario, avisar, atualizar, revisao }) {
     <>
       <div className="pagina-titulo">
         <div>
-          <span className="sobretitulo">GESTÃO DA SUA REDE</span>
           <h1>{c.titulo}</h1>
-          <p>{c.descricao}</p>
         </div>
         {(pagina !== 'bairros' || usuario.tp_usr === 'ADMINISTRADOR') && (
           <button className="btn primario" onClick={() => definirForm({})}>
@@ -81,17 +78,12 @@ export function Cadastros({ pagina, usuario, avisar, atualizar, revisao }) {
         )}
       </div>
       <div className="cadastro-resumo">
-        <span className="resumo-icone">
-          <Icone size={22} />
-        </span>
         <div>
           <strong>
             {itens.length} {c.titulo.toLowerCase()}
           </strong>
           <small>{itens.filter((r) => r.st_atv).length} ativos na sua central</small>
         </div>
-        <ShieldCheck size={20} />
-        <span>Cadastro controlado pela operação</span>
       </div>
       <section className="cartao">
         <div className="secao-cab">
@@ -272,7 +264,6 @@ export function Cadastros({ pagina, usuario, avisar, atualizar, revisao }) {
         {carregando && !itens.length && <p className="carregando">Carregando cadastros…</p>}
         <div className="tabela-rodape">
           <span>{filtrados.length} registros nesta lista</span>
-          <span>RotaJá · Cadastros</span>
         </div>
       </section>
       {excluir && (

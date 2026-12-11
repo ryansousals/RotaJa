@@ -2,15 +2,12 @@ import { useEffect, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Bike,
-  CheckCheck,
   ChevronLeft,
   ChevronRight,
   Clock3,
   Eye,
   Filter,
   MapPin,
-  Package,
   Plus,
   RefreshCw,
   Search,
@@ -25,6 +22,7 @@ import { Vazio } from '../../componentes/Vazio.jsx';
 import { DetalhePedido } from './modais/DetalhePedido.jsx';
 import { NovoPedido } from './formularios/NovaChamada.jsx';
 import { IconeConferencia } from './componentes/IconeConferencia.jsx';
+import { Metricas } from '../../componentes/Metricas.jsx';
 export function Pedidos({
   usuario,
   revisao,
@@ -147,20 +145,7 @@ export function Pedidos({
     <>
       <div className="pagina-titulo">
         <div>
-          <span className="sobretitulo">
-            {op ? 'CONTROLE EM TEMPO REAL' : campo ? 'SUA OPERAÇÃO NA RUA' : 'SUA LOJA CONECTADA'}
-          </span>
-          <h1>
-            {op ? 'Visão operacional' : campo ? 'Minhas corridas' : 'Minhas chamadas'}
-            <span className="titulo-ponto" />
-          </h1>
-          <p>
-            {op
-              ? 'Cada entrega no lugar certo. Sua operação sob controle.'
-              : campo
-                ? 'Aceite chamados e acompanhe cada etapa da sua rota.'
-                : 'Solicite entregas e acompanhe seus pedidos em um só lugar.'}
-          </p>
+          <h1>{op ? 'Visão operacional' : campo ? 'Minhas corridas' : 'Minhas chamadas'}</h1>
         </div>
         <div className="acoes">
           <button className="btn" onClick={atualizar} aria-label="Atualizar pedidos">
@@ -175,46 +160,17 @@ export function Pedidos({
           )}
         </div>
       </div>
-      <div className="metricas">
-        {[
-          [Package, ativos, 'Entregas ativas', 'Todas as corridas em andamento', 'azul'],
+      <Metricas
+        itens={[
+          ['Entregas ativas', ativos],
+          ['Aguardando despacho', resumo.PRONTO ?? 0],
           [
-            Clock3,
-            resumo.PRONTO ?? 0,
-            'Aguardando despacho',
-            'Prontas para receber um entregador',
-            'ambar',
-          ],
-          [
-            Bike,
-            (resumo.EM_ENTREGA ?? 0) + (resumo.EM_COLETA ?? 0) + (resumo.EM_RETORNO ?? 0),
             'Em rota',
-            'Coletas, entregas e retornos',
-            'violeta',
+            (resumo.EM_ENTREGA ?? 0) + (resumo.EM_COLETA ?? 0) + (resumo.EM_RETORNO ?? 0),
           ],
-          [
-            CheckCheck,
-            resumo.CONCLUIDO ?? 0,
-            'Entregas concluídas',
-            'Histórico da sua operação',
-            'verde',
-          ],
-        ].map(([Icone, n, t, d, c]) => {
-          const I = Icone;
-          return (
-            <article className="cartao metrica" key={String(t)}>
-              <div>
-                <span>{String(t)}</span>
-                <span className={`metrica-icone ${c}`}>
-                  <I size={19} />
-                </span>
-              </div>
-              <strong>{String(n)}</strong>
-              <small>{String(d)}</small>
-            </article>
-          );
-        })}
-      </div>
+          ['Concluídas', resumo.CONCLUIDO ?? 0],
+        ]}
+      />
       <section className="cartao operacao">
         <div className="secao-cab">
           <div>
@@ -228,10 +184,6 @@ export function Pedidos({
                 : 'Acompanhe, despache e gerencie os chamados.'}
             </p>
           </div>
-          <span className="sinal-vivo">
-            <i />
-            {online ? 'Ao vivo' : 'Atualização a cada 30 s'}
-          </span>
         </div>
         <div className="tabela-filtros">
           <div className="abas">

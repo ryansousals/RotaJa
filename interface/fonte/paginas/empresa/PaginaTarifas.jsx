@@ -17,9 +17,7 @@ export function TarifasConsulta() {
     <>
       <div className="pagina-titulo">
         <div>
-          <span className="sobretitulo">ÁREA DE ATENDIMENTO</span>
           <h1>Minhas tarifas</h1>
-          <p>Valores de entrega definidos para a sua loja.</p>
         </div>
       </div>
       <div className="aviso">

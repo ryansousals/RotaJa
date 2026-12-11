@@ -1,15 +1,6 @@
 import { ConfirmarPrestacao } from './modais/ConfirmarPrestacao.jsx';
 import { useEffect, useState } from 'react';
-import {
-  ArrowDownLeft,
-  BadgeCheck,
-  Banknote,
-  CalendarDays,
-  Check,
-  Download,
-  Plus,
-  Wallet,
-} from 'lucide-react';
+import { CalendarDays, Check, Download, Plus, Wallet } from 'lucide-react';
 import { api } from '../../servicos/cliente-api.js';
 import { data, reais } from '../../utilitarios/formatacao.js';
 import { eOperador } from '../../dominio/permissoes.js';
@@ -17,6 +8,7 @@ import { Indicador } from '../../componentes/Indicador.jsx';
 import { Vazio } from '../../componentes/Vazio.jsx';
 import { GerarFechamento } from './formularios/GerarFechamento.jsx';
 import { hoje, limites } from './periodo.js';
+import { Metricas } from '../../componentes/Metricas.jsx';
 export function Financeiro({ usuario, avisar, atualizar, revisao }) {
   const [inicio, definirInicio] = useState(hoje().slice(0, 8) + '01'),
     [fim, definirFim] = useState(hoje()),
@@ -116,9 +108,7 @@ export function Financeiro({ usuario, avisar, atualizar, revisao }) {
     <>
       <div className="pagina-titulo">
         <div>
-          <span className="sobretitulo">CONTROLE E PRESTAÇÃO DE CONTAS</span>
           <h1>{usuario.tp_usr === 'ENTREGADOR' ? 'Meu caixa' : 'Financeiro'}</h1>
-          <p>Ganhos, cobranças e acertos com transparência.</p>
         </div>
         <div className="acoes">
           <button className="btn" disabled={!dados} onClick={exportar}>
@@ -166,28 +156,14 @@ export function Financeiro({ usuario, avisar, atualizar, revisao }) {
       )}
       {usuario.tp_usr !== 'REMETENTE' && (
         <>
-          <div className="metricas">
-            {[
-              [BadgeCheck, dados?.resumo.qtd_peds ?? 0, 'Corridas concluídas', 'azul'],
-              [Wallet, reais(dados?.resumo.vlr_tot_ganho), 'Ganhos de frete', 'verde'],
-              [Banknote, reais(dados?.resumo.vlr_tot_rec_din), 'Dinheiro recebido', 'violeta'],
-              [ArrowDownLeft, reais(dados?.resumo.vlr_saldo_rep_adm), 'Saldo para o ADM', 'ambar'],
-            ].map(([Icone, v, t, c]) => {
-              const I = Icone;
-              return (
-                <article className="cartao metrica" key={String(t)}>
-                  <div>
-                    <span>{String(t)}</span>
-                    <span className={`metrica-icone ${c}`}>
-                      <I size={19} />
-                    </span>
-                  </div>
-                  <strong className="valor-financeiro">{String(v)}</strong>
-                  <small>No período selecionado</small>
-                </article>
-              );
-            })}
-          </div>
+          <Metricas
+            itens={[
+              ['Corridas concluídas', dados?.resumo.qtd_peds ?? 0],
+              ['Ganhos de frete', reais(dados?.resumo.vlr_tot_ganho)],
+              ['Dinheiro recebido', reais(dados?.resumo.vlr_tot_rec_din)],
+              ['Saldo para o ADM', reais(dados?.resumo.vlr_saldo_rep_adm)],
+            ]}
+          />
           <div className="formula-caixa">
             <Wallet size={20} />
             <p>

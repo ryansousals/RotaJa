@@ -1,7 +1,9 @@
 import { Usuarios } from '../paginas/usuarios/PaginaUsuarios.jsx';
 import {
+  Banknote,
   Bike,
   Building2,
+  FileText,
   LayoutDashboard,
   MapPinned,
   Package,
@@ -24,7 +26,6 @@ import { Marca } from '../componentes/Marca.jsx';
 import { Acesso } from '../paginas/acesso/PaginaAcesso.jsx';
 import { MenuLateral } from '../estrutura/MenuLateral.jsx';
 import { Cabecalho } from '../estrutura/Cabecalho.jsx';
-import { Rodape } from '../estrutura/Rodape.jsx';
 import { PaginaAjuda } from '../paginas/ajuda/PaginaAjuda.jsx';
 export function Aplicacao() {
   const {
@@ -75,8 +76,8 @@ export function Aplicacao() {
         ['entregadores', Bike],
         ['bairros', MapPinned],
         ['financeiro', Wallet],
-        ['relatorios', Package],
-        ['caixa', Wallet],
+        ['relatorios', FileText],
+        ['caixa', Banknote],
         ['usuarios', Users],
       ]
     : usuario.tp_usr === 'REMETENTE'
@@ -84,15 +85,15 @@ export function Aplicacao() {
           ['resumo', LayoutDashboard],
           ['entregas', Package],
           ['financeiro', Wallet],
-          ['relatorios', Package],
+          ['relatorios', FileText],
           ['tarifas', MapPinned],
           ['conta', Building2],
         ]
       : [
           ['entregas', Package],
           ['financeiro', Wallet],
-          ['relatorios', Package],
-          ['caixa', Wallet],
+          ['relatorios', FileText],
+          ['caixa', Banknote],
         ];
   const atual =
     nav.some(([p]) => p === pagina) ||
@@ -103,7 +104,7 @@ export function Aplicacao() {
         ? 'resumo'
         : 'entregas';
   return (
-    <div className="aplicacao-shell">
+    <div className="aplicacao">
       {menu && (
         <button
           aria-label="Fechar navegação"
@@ -113,23 +114,16 @@ export function Aplicacao() {
       )}
       <MenuLateral
         menu={menu}
-        operacao={operacao}
         usuario={usuario}
         nav={nav}
         atual={atual}
         definirMenu={definirMenu}
+        online={online}
         saindo={saindo}
         sair={sair}
       />
       <div className="principal">
-        <Cabecalho
-          atual={atual}
-          definirMenu={definirMenu}
-          online={online}
-          usuario={usuario}
-          saindo={saindo}
-          sair={sair}
-        />
+        <Cabecalho atual={atual} definirMenu={definirMenu} />
         <main className="conteudo">
           {usuario.tp_usr === 'ADMINISTRADOR' && <ControleSistema />}
           {(atual === 'entregas' || atual === 'nova-chamada') && (
@@ -170,7 +164,6 @@ export function Aplicacao() {
             <Financeiro usuario={usuario} avisar={avisar} atualizar={atualizar} revisao={versao} />
           )}
           {atual === 'ajuda' && <PaginaAjuda />}
-          <Rodape />
         </main>
       </div>
       {aviso && (

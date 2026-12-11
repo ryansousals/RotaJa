@@ -1,20 +1,12 @@
 import { useEffect, useState } from 'react';
-import {
-  ArrowUpRight,
-  Banknote,
-  Building2,
-  CalendarDays,
-  Download,
-  Package,
-  Plus,
-  Wallet,
-} from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Download, Plus } from 'lucide-react';
 import { api } from '../../servicos/cliente-api.js';
 import { data, reais } from '../../utilitarios/formatacao.js';
 import { status } from '../../dominio/status-pedido.js';
 import { Indicador } from '../../componentes/Indicador.jsx';
 import { Vazio } from '../../componentes/Vazio.jsx';
 import { hoje } from './data-atual.js';
+import { Metricas } from '../../componentes/Metricas.jsx';
 export function PortalEmpresa({ usuario, revisao }) {
   const [inicio, definirInicio] = useState(hoje().slice(0, 8) + '01'),
     [fim, definirFim] = useState(hoje());
@@ -81,9 +73,7 @@ export function PortalEmpresa({ usuario, revisao }) {
     <>
       <div className="pagina-titulo">
         <div>
-          <span className="sobretitulo">PORTAL DA EMPRESA</span>
           <h1>Resumo da minha loja</h1>
-          <p>{usuario.empresa?.nom_fan} · Suas entregas e seus acertos em um só lugar.</p>
         </div>
         <div className="acoes">
           <button className="btn" disabled={!resumo} onClick={exportar}>
@@ -98,7 +88,6 @@ export function PortalEmpresa({ usuario, revisao }) {
       </div>
       <section className="portal-saldo cartao">
         <div>
-          <span className="sobretitulo">SALDO ATUAL · TODO O HISTÓRICO</span>
           <h2>A receber da administração</h2>
           <strong className="portal-valor" data-testid="a-receber">
             {resumo ? reais(resumo.a_receber) : '—'}
@@ -154,52 +143,14 @@ export function PortalEmpresa({ usuario, revisao }) {
           {erro}
         </p>
       )}
-      <div className="metricas">
-        {[
-          [
-            Package,
-            resumo?.chamadas_periodo,
-            'Chamadas realizadas',
-            'Por data de abertura',
-            'azul',
-          ],
-          [
-            Wallet,
-            resumo ? reais(resumo.taxas_periodo) : undefined,
-            'Gasto com taxas',
-            'Somente entregas concluídas no período',
-            'ambar',
-          ],
-          [
-            Banknote,
-            resumo ? reais(resumo.recebido_periodo) : undefined,
-            'Repasses recebidos',
-            'Por data de quitação',
-            'verde',
-          ],
-          [
-            Building2,
-            resumo?.total_chamadas,
-            'Total de chamadas',
-            'Todo o histórico da loja',
-            'violeta',
-          ],
-        ].map(([Icone, valor, titulo, nota, cor]) => {
-          const I = Icone;
-          return (
-            <article className="cartao metrica" key={String(titulo)}>
-              <div>
-                <span>{String(titulo)}</span>
-                <span className={`metrica-icone ${cor}`}>
-                  <I size={19} />
-                </span>
-              </div>
-              <strong>{valor === undefined ? '—' : String(valor)}</strong>
-              <small>{String(nota)}</small>
-            </article>
-          );
-        })}
-      </div>
+      <Metricas
+        itens={[
+          ['Chamadas no período', resumo?.chamadas_periodo],
+          ['Gasto com taxas', resumo && reais(resumo.taxas_periodo), 'Entregas concluídas'],
+          ['Repasses recebidos', resumo && reais(resumo.recebido_periodo)],
+          ['Total de chamadas', resumo?.total_chamadas, 'Todo o histórico'],
+        ]}
+      />
       <div className="portal-colunas">
         <section className="cartao">
           <div className="secao-cab">

@@ -13,12 +13,12 @@ const documento = (n) => Array.from(randomBytes(n), b => b % 10).join('');
 async function login(page, email, password) {
     await page.goto('/');
     if (email === lojaEmail)
-        await page.getByRole('button', { name: 'Entrar como Empresa', exact: true }).click();
+        await page.getByRole('button', { name: 'Empresa', exact: true }).click();
     else if (email === entEmail)
-        await page.getByRole('button', { name: 'Sou entregador', exact: true }).click();
+        await page.getByRole('button', { name: 'Entregador', exact: true }).click();
     await page.getByLabel('E-mail', { exact: true }).fill(email);
     await page.getByLabel('Senha', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Entrar na plataforma' }).click();
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Sair da conta' })).toBeVisible();
 }
 test('operação, cliente e entregador completam um pedido real pelo frontend', async ({ page, browser }) => {
@@ -100,13 +100,13 @@ test('operação, cliente e entregador completam um pedido real pelo frontend', 
         await cliente.getByRole('button', { name: 'Abrir chamada', exact: true }).click();
         await expect(cliente.getByRole('dialog')).toHaveCount(0);
         await expect(cliente.getByText('Destinatário Web ' + sufixo, { exact: true })).toBeVisible();
-        await page.getByRole('link', { name: 'Visão operacional' }).click();
+        await page.getByRole('link', { name: 'Entregas', exact: true }).click();
         await page.getByLabel('Buscar pedidos').fill('Destinatário Web ' + sufixo);
         await expect(page.getByText('Destinatário Web ' + sufixo, { exact: true })).toBeVisible();
         await page.getByRole('row').filter({ hasText: 'Destinatário Web ' + sufixo }).getByRole('combobox', { name: /Entregador do pedido/ }).selectOption({ label: 'Moto Web ' + sufixo });
         await expect(page.getByRole('row').filter({ hasText: 'Destinatário Web ' + sufixo }).getByText('Aguardando aceite', { exact: true })).toBeVisible();
         await page.screenshot({ path: 'resultados-testes/painel-desktop.png', fullPage: true });
-        await page.getByRole('link', { name: 'Central de ajuda' }).click();
+        await page.getByRole('link', { name: 'Ajuda', exact: true }).click();
         await login(moto, entEmail, senha);
         await moto.getByRole('button', { name: /Pedido #/ }).click();
         for (const etapa of ['Aceitar', 'Recolhido', 'Finalizar Entrega']) {
@@ -187,7 +187,7 @@ test('portal da empresa mostra indicadores, tarifas protegidas e cadastro no cel
     await expect(page.getByRole('heading', { name: 'Acesso da empresa' })).toBeVisible();
     await page.getByLabel('E-mail', { exact: true }).fill(lojaEmail);
     await page.getByLabel('Senha', { exact: true }).fill(senha);
-    await page.getByRole('button', { name: 'Entrar na plataforma' }).click();
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Resumo da minha loja' })).toBeVisible();
     await expect(page.getByTestId('a-receber')).toHaveText('R$ 0,00');
     await expect(page.locator('.metrica').filter({ hasText: 'Gasto com taxas' })).toContainText('R$ 9,00');
@@ -220,10 +220,10 @@ test('administrador confirma pausa geral e exclusão preservando o histórico', 
     try {
         await page.getByRole('button', { name: 'Desligar empresas', exact: true }).click();
         await page.getByRole('button', { name: 'Confirmar alteração', exact: true }).click();
-        await expect(page.getByText('Sistema das empresas: desligado', { exact: true })).toBeVisible();
+        await expect(page.getByText('Acesso das empresas: desligado', { exact: true })).toBeVisible();
         await page.getByRole('button', { name: 'Ligar empresas', exact: true }).click();
         await page.getByRole('button', { name: 'Confirmar alteração', exact: true }).click();
-        await expect(page.getByText('Sistema das empresas: ligado', { exact: true })).toBeVisible();
+        await expect(page.getByText('Acesso das empresas: ligado', { exact: true })).toBeVisible();
     }
     finally {
         const cfg = await (await page.request.get('/api/sistema/empresas')).json();
@@ -236,7 +236,7 @@ test('administrador confirma pausa geral e exclusão preservando o histórico', 
     await page.getByRole('button', { name: 'Confirmar exclusão', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('row').filter({ hasText: 'Loja Web ' + sufixo })).toHaveCount(0);
-    await page.getByRole('link', { name: 'Visão operacional', exact: true }).click();
+    await page.getByRole('link', { name: 'Entregas', exact: true }).click();
     await page.getByRole('button', { name: 'Concluídas', exact: true }).click();
     await page.getByLabel('Buscar pedidos').fill('Destinatário Web ' + sufixo);
     await expect(page.getByText('Destinatário Web ' + sufixo, { exact: true })).toBeVisible();

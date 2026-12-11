@@ -75,9 +75,7 @@ export function Relatorios({ usuario }) {
     <div className="relatorios">
       <div className="pagina-titulo nao-imprimir">
         <div>
-          <span className="sobretitulo">CONSULTA E CONFERÊNCIA</span>
           <h1>Relatórios</h1>
-          <p>Confira chamadas e repasses com os valores registrados em cada entrega.</p>
         </div>
       </div>
       <form

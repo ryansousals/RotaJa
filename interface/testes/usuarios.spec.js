@@ -11,11 +11,11 @@ test('usuários: abas, busca, edição e revogação de acesso', async ({ page, 
     await page.goto('/');
     await page.getByLabel('E-mail', { exact: true }).fill(process.env.ADMIN_EMAIL);
     await page.getByLabel('Senha', { exact: true }).fill(process.env.ADMIN_SENHA);
-    await page.getByRole('button', { name: 'Entrar na plataforma' }).click();
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await page.getByRole('link', { name: 'Usuários', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Usuários', exact: true })).toBeVisible();
     await expect(page.getByRole('tab')).toHaveCount(4);
-    await expect(page.getByRole('tab', { name: 'ADMINISTRADOR', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'Administrador', exact: true })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('button', { name: 'Novo Usuário', exact: true }).click();
     await page.getByRole('button', { name: 'Continuar', exact: true }).click();
     await page.getByLabel('Nome completo').fill(nome);
@@ -24,7 +24,7 @@ test('usuários: abas, busca, edição e revogação de acesso', async ({ page, 
     await page.getByRole('button', { name: 'Cadastrar usuário', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByPlaceholder('Pesquisar usuários por nome ou email...').fill(email);
-    await page.getByRole('button', { name: 'BUSCAR', exact: true }).click();
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
     const linha = page.getByRole('row').filter({ hasText: nome });
     await expect(linha).toBeVisible();
     await linha.getByRole('button', { name: 'Editar usuário ' + nome, exact: true }).click();
@@ -39,7 +39,7 @@ test('usuários: abas, busca, edição e revogação de acesso', async ({ page, 
         expect(login.status()).toBe(200);
         await linha.getByRole('switch').click();
         await expect(linha.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
-        await expect(linha.getByText('INATIVO', { exact: true })).toBeVisible();
+        await expect(linha.getByText('Inativo', { exact: true })).toBeVisible();
         expect((await ctx.get('/api/autenticacao/eu')).status()).toBe(401);
         await linha.getByRole('switch').click();
         await expect(linha.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
@@ -67,15 +67,15 @@ test('usuários: abas, busca, edição e revogação de acesso', async ({ page, 
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByPlaceholder('Pesquisar usuários por nome ou email...').fill('cliente.' + email);
     await expect(page.getByRole('cell', { name: 'Cliente ' + sufixo, exact: true })).toBeVisible();
-    for (const perfil of ['EMPRESAS', 'ENTREGADORES']) {
+    for (const perfil of ['Empresas', 'Entregadores']) {
         await page.getByRole('tab', { name: perfil, exact: true }).click();
         await expect(page.getByRole('cell', { name: 'Cliente ' + sufixo, exact: true })).toHaveCount(0);
         await page.getByRole('button', { name: 'Novo Usuário', exact: true }).click();
         await page.getByRole('button', { name: 'Continuar', exact: true }).click();
-        await expect(page.getByRole('heading', { name: perfil === 'EMPRESAS' ? 'Cadastrar empresa' : 'Cadastrar entregador', exact: true })).toBeVisible();
+        await expect(page.getByRole('heading', { name: perfil === 'Empresas' ? 'Cadastrar empresa' : 'Cadastrar entregador', exact: true })).toBeVisible();
         await page.getByRole('button', { name: 'Fechar', exact: true }).click();
     }
-    await page.getByRole('tab', { name: 'ADMINISTRADOR', exact: true }).click();
+    await page.getByRole('tab', { name: 'Administrador', exact: true }).click();
     await page.getByPlaceholder('Pesquisar usuários por nome ou email...').fill(novoEmail);
     await expect(linha).toBeVisible();
     await page.screenshot({ path: 'resultados-testes/usuarios.png', fullPage: true });

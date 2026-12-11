@@ -1,85 +1,55 @@
-import { ArrowUpRight, Building2, ChevronRight, CircleHelp, LogOut, Zap } from 'lucide-react';
+import { CircleHelp, LogOut } from 'lucide-react';
 import { nomes } from '../aplicacao/navegacao.js';
 import { Marca } from '../componentes/Marca.jsx';
-export function MenuLateral({ menu, operacao, usuario, nav, atual, definirMenu, saindo, sair }) {
+
+const perfis = {
+  ADMINISTRADOR: 'Administrador',
+  OPERADOR: 'Operador',
+  REMETENTE: 'Empresa',
+  ENTREGADOR: 'Entregador',
+};
+
+const rotuloEntregas = { REMETENTE: 'Minhas chamadas', ENTREGADOR: 'Minhas corridas' };
+
+export function MenuLateral({ menu, usuario, nav, atual, definirMenu, online, saindo, sair }) {
+  const fechar = () => definirMenu(false);
   return (
-    <aside className={`sidebar ${menu ? 'aberto' : ''}`}>
-      <a href="#entregas" className="marca-link">
+    <aside className={`menu ${menu ? 'aberto' : ''}`}>
+      <a href="#entregas" className="menu-marca" onClick={fechar}>
         <Marca />
       </a>
-      <div className="area-rotulo">
-        {operacao
-          ? 'WORKSPACE · OPERAÇÃO'
-          : usuario.tp_usr === 'REMETENTE'
-            ? 'PORTAL DO CLIENTE'
-            : 'ESPAÇO DO ENTREGADOR'}
-      </div>
-      <div className="central">
-        <span className="central-logo">
-          <Building2 size={17} />
-        </span>
-        <div>
-          <strong>{usuario.empresa?.nom_fan ?? 'Central RotaJá'}</strong>
-          <small>Gestão de logística</small>
-        </div>
-        <ChevronRight size={14} />
-      </div>
-      <span className="nav-legenda">PRINCIPAL</span>
       <nav>
-        {nav.map(([p, Icone]) => (
+        {[...nav, ['ajuda', CircleHelp]].map(([pagina, Icone]) => (
           <a
-            key={p}
-            href={'#' + p}
-            onClick={() => definirMenu(false)}
-            className={atual === p ? 'selecionado' : ''}
+            key={pagina}
+            href={'#' + pagina}
+            onClick={fechar}
+            className={atual === pagina ? 'selecionado' : ''}
           >
-            <Icone size={18} />
-            <span>
-              {p === 'entregas'
-                ? usuario.tp_usr === 'REMETENTE'
-                  ? 'Minhas chamadas'
-                  : usuario.tp_usr === 'ENTREGADOR'
-                    ? 'Minhas corridas'
-                    : 'Visão operacional'
-                : nomes[p]}
-            </span>
-            {atual === p && <span className="nav-ponto" />}
+            <Icone size={17} />
+            {pagina === 'entregas'
+              ? (rotuloEntregas[usuario.tp_usr] ?? nomes.entregas)
+              : nomes[pagina]}
           </a>
         ))}
       </nav>
-      <div className="sidebar-inferior">
-        <div className="dica">
-          <Zap size={17} />
-          <strong>Sua operação, conectada.</strong>
-          <p>Da chamada à entrega, tudo em um só lugar.</p>
+      <div className="menu-usuario">
+        <div>
+          <strong>{usuario.nom_usr}</strong>
+          <small>
+            <i className={`status ${online ? 'online' : ''}`} />
+            {usuario.empresa?.nom_fan ?? perfis[usuario.tp_usr]}
+          </small>
         </div>
-        <a href="#ajuda" className="ajuda-link">
-          <CircleHelp size={17} />
-          Central de ajuda
-          <ArrowUpRight size={14} />
-        </a>
-        <div className="perfil">
-          <span className="avatar">{usuario.nom_usr.slice(0, 2).toUpperCase()}</span>
-          <div>
-            <strong>{usuario.nom_usr}</strong>
-            <small>
-              {operacao
-                ? 'Equipe de operação'
-                : usuario.tp_usr === 'REMETENTE'
-                  ? 'Cliente parceiro'
-                  : 'Entregador'}
-            </small>
-          </div>
-          <button
-            title="Sair"
-            aria-label="Sair da conta"
-            className="icone"
-            disabled={saindo}
-            onClick={sair}
-          >
-            <LogOut size={17} />
-          </button>
-        </div>
+        <button
+          className="icone"
+          title="Sair"
+          aria-label="Sair da conta"
+          disabled={saindo}
+          onClick={sair}
+        >
+          <LogOut size={17} />
+        </button>
       </div>
     </aside>
   );

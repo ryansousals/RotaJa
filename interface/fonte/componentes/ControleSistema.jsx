@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Power } from 'lucide-react';
 import { api } from '../servicos/cliente-api.js';
 import { Modal } from './Modal.jsx';
 import { Formulario } from './Formulario.jsx';
@@ -29,22 +28,13 @@ export function ControleSistema() {
     };
   }, []);
   return (
-    <section className="controle-sistema cartao">
-      <div>
-        <Power size={20} />
-        <div>
-          <strong>
-            Sistema das empresas: {cfg ? (cfg.st_emp_lig ? 'ligado' : 'desligado') : 'consultando…'}
-          </strong>
-          <p>
-            {cfg?.st_emp_lig
-              ? 'As lojas podem acessar e abrir chamadas.'
-              : 'O acesso das lojas está suspenso. A administração continua disponível.'}
-          </p>
-        </div>
-      </div>
+    <section className="controle-sistema">
+      <span>
+        <i className={`status ${cfg?.st_emp_lig ? 'online' : ''}`} />
+        Acesso das empresas: {cfg ? (cfg.st_emp_lig ? 'ligado' : 'desligado') : '…'}
+      </span>
       <button
-        className={`btn ${cfg?.st_emp_lig ? 'perigo' : 'primario'}`}
+        className={`btn compacto ${cfg?.st_emp_lig ? '' : 'primario'}`}
         disabled={!cfg || ocupado}
         onClick={() => definirConfirmar(true)}
       >

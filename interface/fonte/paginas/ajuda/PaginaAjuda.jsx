@@ -3,9 +3,7 @@ export function PaginaAjuda() {
     <>
       <div className="pagina-titulo">
         <div>
-          <span className="sobretitulo">SUPORTE À OPERAÇÃO</span>
           <h1>Como funciona o RotaJá</h1>
-          <p>Um fluxo simples para cada etapa da entrega.</p>
         </div>
       </div>
       <div className="ajuda-grid">
@@ -40,8 +38,7 @@ export function PaginaAjuda() {
       </div>
       <div className="aviso">
         O compartilhamento de localização no navegador funciona enquanto a página estiver aberta e
-        depende da sua permissão. Para rastreamento contínuo em segundo plano, utilize a integração
-        Expo disponível no projeto.
+        depende da sua permissão.
       </div>
     </>
   );

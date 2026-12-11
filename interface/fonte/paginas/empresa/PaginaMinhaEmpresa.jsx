@@ -4,9 +4,7 @@ export function MinhaEmpresa({ usuario }) {
     <>
       <div className="pagina-titulo">
         <div>
-          <span className="sobretitulo">CADASTRO E ACESSO</span>
           <h1>Minha empresa</h1>
-          <p>Dados usados nas coletas e entregas da sua loja.</p>
         </div>
       </div>
       <section className="cartao portal-conferencia">

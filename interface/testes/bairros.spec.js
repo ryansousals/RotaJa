@@ -10,7 +10,7 @@ test('excluir bairro preserva pedidos e remove a oferta para todas as lojas', as
     await page.goto('/');
     await page.getByLabel('E-mail', { exact: true }).fill(process.env.ADMIN_EMAIL);
     await page.getByLabel('Senha', { exact: true }).fill(process.env.ADMIN_SENHA);
-    await page.getByRole('button', { name: 'Entrar na plataforma' }).click();
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await page.getByRole('link', { name: 'Bairros e tarifas', exact: true }).click();
     const b = await page.request.post('/api/bairros', { data: { nom_bai: nome, cid_bai: 'Floriano', uf_bai: 'PI', vlr_tx_ent: '7', vlr_ganho_ent: '7', vlr_tx_ret: '0', vlr_ganho_ret: '0' } });
     expect(b.status()).toBe(201);

@@ -107,12 +107,10 @@ export function Usuarios({ usuario, avisar, revisao, atualizar }) {
     <>
       <div className="pagina-titulo">
         <div>
-          <span className="sobretitulo">GESTÃO DE ACESSOS</span>
           <h1 className="usuarios-titulo">
             <Users size={28} />
             Usuários
           </h1>
-          <p>Gerencie os acessos da sua operação.</p>
         </div>
         <div className="acoes">
           <button className="btn primario" onClick={() => definirNovo(true)}>
@@ -149,7 +147,7 @@ export function Usuarios({ usuario, avisar, revisao, atualizar }) {
                 });
               }}
             >
-              {p}
+              {p[0] + p.slice(1).toLowerCase()}
             </button>
           ))}
         </div>
@@ -174,7 +172,7 @@ export function Usuarios({ usuario, avisar, revisao, atualizar }) {
           </label>
           <button className="btn primario" type="submit">
             <Search size={16} />
-            BUSCAR
+            Buscar
           </button>
         </form>
         {erro && (
@@ -187,7 +185,7 @@ export function Usuarios({ usuario, avisar, revisao, atualizar }) {
             <table>
               <thead>
                 <tr>
-                  {['NOME', 'EMAIL', 'ATIVO', 'AÇÕES'].map((c) => (
+                  {['Nome', 'E-mail', 'Situação', 'Ações'].map((c) => (
                     <th key={c}>{c}</th>
                   ))}
                 </tr>
@@ -205,7 +203,7 @@ export function Usuarios({ usuario, avisar, revisao, atualizar }) {
                     <td>
                       <span className={`badge ${u.st_atv ? 'verde' : 'vermelho'}`}>
                         <i />
-                        {u.st_atv ? 'ATIVO' : 'INATIVO'}
+                        {u.st_atv ? 'Ativo' : 'Inativo'}
                       </span>
                     </td>
                     <td>

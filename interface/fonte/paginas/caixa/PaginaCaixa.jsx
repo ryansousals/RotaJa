@@ -102,9 +102,7 @@ export function CaixaDiario({ usuario }) {
     <>
       <div className="pagina-titulo">
         <div>
-          <span className="sobretitulo">PRESTAÇÃO DE CONTAS</span>
           <h1>Registro de Caixa</h1>
-          <p>Recebimentos, fundo inicial, trocos e acertos dos entregadores.</p>
         </div>
         <button className="btn primario" onClick={() => definirNovo(true)}>
           <Plus size={16} />

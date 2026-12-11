@@ -9,8 +9,8 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
     await page.goto('/');
     await page.getByLabel('E-mail', { exact: true }).fill(process.env.ADMIN_EMAIL);
     await page.getByLabel('Senha', { exact: true }).fill(process.env.ADMIN_SENHA);
-    await page.getByRole('button', { name: 'Entrar na plataforma' }).click();
-    await expect(page.getByRole('button', { name: 'Sair pelo topo' })).toBeVisible();
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Sair da conta' })).toBeVisible();
     const suffix = randomBytes(4).toString('hex'), nome = 'Conferência visual ' + suffix;
     const r = await page.request.post('/api/cadastros/entregador', { data: { nom_usr: nome, eml_usr: `visual.${suffix}@teste.local`, senha: randomBytes(20).toString('hex'), doc_cpf: Array.from(randomBytes(11), b => b % 10).join(''), pla_moto: 'VIS1A23', tel_ent: '5589999990001' } });
     expect(r.status()).toBe(201);
@@ -75,11 +75,11 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Excluir entregador ' + nome, exact: true })).toHaveCount(0);
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByRole('button', { name: 'Sair pelo topo' })).toBeVisible();
-    await page.getByRole('button', { name: 'Sair pelo topo' }).click();
-    await expect(page.getByRole('button', { name: 'Entrar na plataforma' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sair da conta' })).toBeVisible();
+    await page.getByRole('button', { name: 'Sair da conta' }).click();
+    await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible();
     expect((await page.context().cookies()).some(c => c.name === 'rotaja_sessao')).toBe(false);
     expect((await page.request.get('/api/autenticacao/eu')).status()).toBe(401);
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Entrar na plataforma' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible();
 });
