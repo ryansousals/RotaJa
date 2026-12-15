@@ -182,7 +182,7 @@ export function Cadastros({ pagina, usuario, avisar, atualizar, revisao }) {
                         </td>
                         <td>{r.tel_ent}</td>
                         <td>
-                          {r.pct_com === null ? 'Ganho do bairro' : `${porcentagem(r.pct_com)}`}
+                          {r.pct_com === null ? 'Ganho do bairro' : porcentagem(r.pct_com)}
                         </td>
                       </>
                     ) : pagina === 'bairros' ? (
