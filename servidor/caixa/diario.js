@@ -9,7 +9,7 @@ import { Prisma } from '@prisma/client';
 import { banco, transacao } from '../base/banco.js';
 import { calcularCaixa, Falha, operador } from '../base/regras.js';
 import { conferirCaixa } from './conferencia.js';
-import { listarVales, somarVales } from './vales.js';
+import { lancarDiferenca, listarVales, somarVales } from './vales.js';
 const moeda = z.string().regex(/^\d{1,9}(\.\d{1,2})?$/);
 const valores = z
   .object({
@@ -348,6 +348,7 @@ export function registrarCaixaDiario(aplicacao) {
             id_cx: cx.id_cx,
           },
         });
+        await lancarDiferenca(tx, { id_ent: ab.id_ent, id_ab, id_usr: a.id_usr }, totais.diferenca);
         return cx;
       }),
     );

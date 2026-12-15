@@ -5,7 +5,7 @@ import { ListaVales } from './ListaVales.jsx';
 
 // Líquido = dinheiro + cartão + troco − parciais − vales.
 // O saldo em dinheiro vem calculado do servidor; aqui entra só a parte do cartão.
-// Durante o fechamento, `informado` (dinheiro + cartão digitados) diminui o valor até zerar.
+// `informado` (dinheiro + cartão) abate o valor: falta fica negativa e vermelha, sobra fica verde.
 export function ResumoRepasse({
   recebido,
   troco,
@@ -13,19 +13,20 @@ export function ResumoRepasse({
   parcial,
   vales,
   saldoDinheiro,
-  informado = 0,
+  informado,
+  aoFechar,
 }) {
   const cartao = cartaoDe(recebido),
     cartaoParcial = cartaoDe(parcial),
     totalVales = vales.reduce((s, v) => s + cents(v.vlr_val), 0) / 100,
     liquido = cents(saldoDinheiro) + cents(cartao) - cents(cartaoParcial),
-    resta = liquido - cents(informado);
+    diferenca = cents(informado) - liquido;
   const titulo = !cents(informado)
     ? 'Valor líquido a repassar'
-    : resta > 0
+    : diferenca < 0
       ? 'Falta repassar'
-      : resta < 0
-        ? 'Valor a mais'
+      : diferenca > 0
+        ? 'Crédito do entregador'
         : 'Tudo conferido';
   return (
     <section className="resumo-repasse" aria-label="Resumo do repasse">
@@ -53,8 +54,20 @@ export function ResumoRepasse({
       {vales.length > 0 && <ListaVales vales={vales} />}
       <p aria-live="polite">
         <span>{titulo}</span>
-        <strong data-testid="liquido">{reais(Math.abs(resta) / 100)}</strong>
+        <strong
+          data-testid="liquido"
+          className={diferenca < 0 ? 'falta' : diferenca > 0 ? 'sobra' : ''}
+        >
+          {reais(diferenca / 100)}
+        </strong>
       </p>
+      {aoFechar && diferenca !== 0 && (
+        <small>
+          {diferenca < 0
+            ? 'Se fechar assim, a falta vira um vale e desconta do próximo repasse.'
+            : 'Se fechar assim, a sobra vira crédito e soma no próximo repasse.'}
+        </small>
+      )}
       <small>
         O ganho de {reais(ganho)} não sai do caixa: é pago no repasse, com o desconto dos vales
         pendentes.

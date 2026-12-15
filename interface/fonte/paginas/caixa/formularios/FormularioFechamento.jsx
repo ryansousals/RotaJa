@@ -148,6 +148,7 @@ export function Fechar({ previa, op, sair, pronto }) {
             ganho={p.resumo.vlr_tot_ganho}
           />
           <ResumoRepasse
+            aoFechar
             recebido={p.sistema}
             troco={abertura}
             ganho={p.resumo.vlr_tot_ganho}

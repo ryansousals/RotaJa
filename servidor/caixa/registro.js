@@ -65,7 +65,9 @@ async function consolidar(tx, dia, id_ent) {
     },
   });
   const vales = somarVales(
-    await tx.vales.findMany({ where: { id_ent, dt_val: { gte: inicio, lt: fim } } }),
+    await tx.vales.findMany({
+      where: { id_ent, tp_val: 'VALE', dt_val: { gte: inicio, lt: fim } },
+    }),
   );
   const caixas = await tx.cx_caixa_entregador.findMany({
     where: {

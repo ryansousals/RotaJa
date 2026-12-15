@@ -111,9 +111,12 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
     await janela.getByRole('button', { name: 'Lançar vale', exact: true }).click();
     await expect(janela).toHaveCount(0);
   }
-  await expect(page.getByTestId('liquido')).toHaveText(/45,00/);
+  await expect(page.getByTestId('liquido')).toHaveText(/-R.*45,00/);
   await page.getByRole('button', { name: /Excluir vale de R.*5,00/ }).click();
   await expect(page.getByTestId('liquido')).toHaveText(/50,00/);
+  await page.getByLabel('Dinheiro informado').fill('51');
+  await expect(page.getByText('Crédito do entregador')).toBeVisible();
+  await expect(page.getByTestId('liquido')).toHaveText(/^R.*1,00/);
   await page.getByLabel('Dinheiro informado').fill('50');
   await expect(page.getByText('Tudo conferido')).toBeVisible();
   await page.getByLabel('Dinheiro informado').fill('30');
@@ -161,6 +164,10 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
   await expect(vale).toContainText('Pendente');
   await vale.getByRole('button', { name: 'Dar baixa', exact: true }).click();
   await expect(vale).toContainText('Baixado');
+  const falta = page.getByRole('row').filter({ hasText: 'Falta no fechamento' });
+  await expect(falta).toContainText(/-R.*20,00/);
+  await falta.getByRole('button', { name: 'Dar baixa', exact: true }).click();
+  await expect(falta).toContainText('Baixado');
   await page.getByLabel('Mostrar vales').selectOption('pendentes');
   await expect(page.getByText('Nenhum vale pendente.')).toBeVisible();
   await page.getByRole('tab', { name: 'Fech. Concluídos', exact: true }).click();

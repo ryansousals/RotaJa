@@ -241,7 +241,7 @@ export function registrarRelatorios(aplicacao) {
           ['taxa', 'Taxa entrega chamadas', 'moeda'],
           ['comissao', 'Comissão chamadas', 'moeda'],
           ['ganho', 'Repasse chamadas', 'moeda'],
-          ['vales', 'Vales pendentes', 'moeda'],
+          ['vales', 'Saldo de vales', 'moeda'],
           ['repasse', 'Repasse total', 'moeda'],
           ['percentual', 'Comissão entrega (%)', 'porcentagem'],
         ].map(([chave, titulo, tipo]) => ({
@@ -249,24 +249,26 @@ export function registrarRelatorios(aplicacao) {
           titulo,
           tipo,
         }));
-        // Desconta todo vale pendente até o fim do período, mesmo de semanas anteriores.
+        // Saldo dos vales pendentes até o fim do período, mesmo de semanas anteriores:
+        // vale e falta descontam, crédito soma.
         // Vales não são de uma empresa: com filtro de empresa ficam indisponíveis.
-        const vales = f.id_emp
-          ? null
-          : new Map(
-              (
-                await banco.vales.groupBy({
-                  by: ['id_ent'],
-                  where: { id_ent: { in: [...grupos.keys()] }, dt_val: { lt: fim }, dt_bx: null },
-                  _sum: { vlr_val: true },
-                })
-              ).map((v) => [v.id_ent, v._sum.vlr_val]),
-            );
+        const saldos = f.id_emp ? null : new Map();
+        if (saldos) {
+          const somas = await banco.vales.groupBy({
+            by: ['id_ent', 'tp_val'],
+            where: { id_ent: { in: [...grupos.keys()] }, dt_val: { lt: fim }, dt_bx: null },
+            _sum: { vlr_val: true },
+          });
+          for (const { id_ent, tp_val, _sum } of somas) {
+            const valor = tp_val === 'CREDITO' ? _sum.vlr_val : _sum.vlr_val.neg();
+            saldos.set(id_ent, (saldos.get(id_ent) ?? D()).plus(valor));
+          }
+        }
         linhas = [...grupos].map(([id, g]) => {
           const t = soma(g, (p) => p.vlr_tx),
             v = soma(g, (p) => p.vlr_ganho_ent),
             pct = g[0].entregador?.pct_com,
-            descontos = vales && (vales.get(id) ?? D());
+            saldo = saldos && (saldos.get(id) ?? D());
           return {
             id,
             nome: g[0].entregador?.usuario.nom_usr,
@@ -275,8 +277,8 @@ export function registrarRelatorios(aplicacao) {
             taxa: t,
             comissao: t.minus(v),
             ganho: v,
-            vales: descontos,
-            repasse: v.minus(descontos ?? 0),
+            vales: saldo,
+            repasse: v.plus(saldo ?? 0),
             // Porcentagem do cadastro; sem ela, a proporção entre comissão e taxas do período.
             percentual: pct ?? (t.isZero() ? null : t.minus(v).div(t).mul(100).toFixed(2)),
           };
@@ -314,7 +316,7 @@ export function registrarRelatorios(aplicacao) {
         comissao: taxa.minus(ganho),
         repasse_empresa: dinheiro.minus(taxa).minus(comissaoEmpresas),
       },
-      nota: 'Chamadas usam o número único do pedido. — significa não disponível. Repasse do entregador = taxas de entrega − comissão − vales pendentes lançados até o fim do período. Vales com baixa não descontam; com filtro de empresa, os vales não entram. Repasse da empresa = dinheiro recebido − taxas de entrega − comissão. Taxa de serviço não é cobrada. PIX, cartão e online são recebidos diretamente pela loja; somente dinheiro entra na custódia da central. Fazer Repasse = não quitado; Não Fazer Repasse = já quitado. Chamadas filtram criação; repasses filtram conclusão.',
+      nota: 'Chamadas usam o número único do pedido. — significa não disponível. Repasse do entregador = taxas de entrega − comissão + saldo dos vales pendentes até o fim do período (vale e falta de caixa são negativos; crédito é positivo). Vales com baixa não entram; com filtro de empresa, os vales não entram. Repasse da empresa = dinheiro recebido − taxas de entrega − comissão. Taxa de serviço não é cobrada. PIX, cartão e online são recebidos diretamente pela loja; somente dinheiro entra na custódia da central. Fazer Repasse = não quitado; Não Fazer Repasse = já quitado. Chamadas filtram criação; repasses filtram conclusão.',
     });
   });
 }

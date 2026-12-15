@@ -3,7 +3,10 @@ import { api } from '../../../servicos/cliente-api.js';
 import { data, reais } from '../../../utilitarios/formatacao.js';
 import { cents } from '../utilitarios/centavos.js';
 
-// Vale pendente desconta do repasse do entregador; a baixa pode ser dada a qualquer momento.
+// Vale e falta descontam do repasse (negativos); crédito soma (positivo).
+const valor = (v) => ((v.tp_val === 'CREDITO' ? 1 : -1) * cents(v.vlr_val)) / 100;
+
+// Pendente entra no repasse do entregador; a baixa pode ser dada a qualquer momento.
 export function HistoricoVales({ dia, idEnt, op, revisao }) {
   const [mostrar, definirMostrar] = useState('dia'),
     [vales, definirVales] = useState(null),
@@ -43,7 +46,7 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
   }
   const lista = vales ?? [],
     pendentes = lista.filter((v) => !v.dt_bx),
-    total = (l) => reais(l.reduce((s, v) => s + cents(v.vlr_val), 0) / 100);
+    total = (l) => reais(l.reduce((s, v) => s + cents(valor(v)), 0) / 100);
   return (
     <>
       <div className="periodo-bar">
@@ -59,7 +62,7 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
           </select>
         </label>
         <div className="acoes">
-          <span className="badge">Total: {total(lista)}</span>
+          <span className="badge">Saldo: {total(lista)}</span>
           <span className="badge ambar">Pendente: {total(pendentes)}</span>
           {op && pendentes.length > 1 && (
             <button
@@ -105,7 +108,9 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
                 </td>
                 <td>{v.obs_val || '—'}</td>
                 <td>
-                  <strong>{reais(v.vlr_val)}</strong>
+                  <strong className={valor(v) < 0 ? 'valor-negativo' : 'valor-positivo'}>
+                    {reais(valor(v))}
+                  </strong>
                 </td>
                 <td>
                   <span className={'badge ' + (v.dt_bx ? 'verde' : 'ambar')}>

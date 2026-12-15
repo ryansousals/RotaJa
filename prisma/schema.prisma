@@ -327,12 +327,20 @@ model trc_trocos {
   @@index([dt_trc])
 }
 
-// Vale retirado pelo entregador no turno. Sem baixa (dt_bx), desconta do repasse dele.
+// FALTA e CREDITO são criados pelo fechamento, quando o informado difere do esperado.
+enum tp_vale {
+  VALE
+  FALTA
+  CREDITO
+}
+
+// Sem baixa (dt_bx), VALE e FALTA descontam do repasse do entregador e CREDITO soma.
 model vales {
   id_val     String             @id @default(uuid()) @banco.Uuid
   id_ent     String             @banco.Uuid
   id_ab      String             @banco.Uuid
   id_usr     String             @banco.Uuid
+  tp_val     tp_vale            @default(VALE)
   vlr_val    Decimal            @banco.Decimal(10, 2)
   obs_val    String             @default("") @banco.VarChar(200)
   dt_val     DateTime           @default(now()) @banco.Timestamptz(3)

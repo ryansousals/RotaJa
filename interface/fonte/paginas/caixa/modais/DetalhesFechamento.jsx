@@ -2,6 +2,7 @@ import { Modal } from '../../../componentes/Modal.jsx';
 import { data, reais } from '../../../utilitarios/formatacao.js';
 import { Resumo } from '../componentes/ResumoConferencia.jsx';
 import { ResumoRepasse } from '../componentes/ResumoRepasse.jsx';
+import { cents } from '../utilitarios/centavos.js';
 import { cartaoDe, sistemaDoCaixa } from '../utilitarios/sistema.js';
 import { nomes } from '../configuracao-conferencia.js';
 export function DetalhesFechamento({ detalhe, definirDetalhe }) {
@@ -47,6 +48,7 @@ export function DetalhesFechamento({ detalhe, definirDetalhe }) {
               parcial={c.parciais}
               vales={c.vales}
               saldoDinheiro={detalhe.vlr_saldo_rep_adm}
+              informado={(cents(informado.dinheiro) + cents(informado.cartao)) / 100}
             />
           )}
           {c.observacoes && <p>{c.observacoes}</p>}

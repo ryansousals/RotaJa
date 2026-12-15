@@ -225,7 +225,7 @@ export function Relatorios({ usuario }) {
               <article className="cartao">
                 <h2>Repasses</h2>
                 <p>
-                  Vales pendentes:{' '}
+                  Saldo de vales:{' '}
                   {dados.linhas.some((l) => l.vales === null)
                     ? '—'
                     : reais(dados.linhas.reduce((s, l) => s + Number(l.vales), 0))}

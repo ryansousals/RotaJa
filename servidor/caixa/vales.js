@@ -24,11 +24,27 @@ const filtros = z.object({
 });
 const nome = { select: { nom_usr: true } };
 
+// Vales retirados no turno; a diferença do fechamento (FALTA e CREDITO) não entra no caixa do dia.
 export const listarVales = (tx, id_ab) =>
-  tx.vales.findMany({ where: { id_ab }, orderBy: { dt_val: 'asc' } });
+  tx.vales.findMany({ where: { id_ab, tp_val: 'VALE' }, orderBy: { dt_val: 'asc' } });
 
 export const somarVales = (vales) =>
   vales.reduce((s, v) => s.plus(v.vlr_val), new Prisma.Decimal(0));
+
+// Caixa fechado com diferença: o que faltou fica como dívida e o que sobrou, como crédito.
+export async function lancarDiferenca(tx, caixa, diferenca) {
+  const valor = new Prisma.Decimal(diferenca);
+  if (valor.isZero()) return;
+  const falta = valor.isNegative();
+  await tx.vales.create({
+    data: {
+      ...caixa,
+      tp_val: falta ? 'FALTA' : 'CREDITO',
+      vlr_val: valor.abs(),
+      obs_val: falta ? 'Falta no fechamento' : 'Sobra no fechamento',
+    },
+  });
+}
 
 // Lançar e excluir só com o caixa aberto; depois o vale faz parte do fechamento.
 function exigirAberto(abertura) {
@@ -52,7 +68,7 @@ export function registrarVales(aplicacao) {
       include: { entregador: { select: { usuario: nome } }, autor: nome, baixador: nome },
       orderBy: { dt_val: 'desc' },
     });
-    resposta.json({ vales, total: somarVales(vales).toFixed(2) });
+    resposta.json({ vales });
   });
   aplicacao.post('/vales', async (requisicao, resposta) => {
     const a = exigir(resposta);

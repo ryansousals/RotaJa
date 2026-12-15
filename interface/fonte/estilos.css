@@ -589,6 +589,9 @@ td:last-child {
   font-family: ui-monospace, monospace;
   font-size: 12px;
 }
+.valor-positivo {
+  color: var(--verde);
+}
 .valor-negativo {
   color: var(--vermelho);
 }
@@ -1301,12 +1304,20 @@ form > .aviso {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px;
+  margin: 0 14px;
+  padding: 7px 12px;
+  border-radius: 6px;
   color: #ffffff;
   background: var(--texto);
 }
 .resumo-repasse > p strong {
-  font-size: 22px;
+  font-size: 16px;
+}
+.resumo-repasse .falta {
+  color: #ff7a70;
+}
+.resumo-repasse .sobra {
+  color: #47cd89;
 }
 .resumo-repasse > small {
   display: block;

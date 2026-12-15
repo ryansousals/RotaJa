@@ -265,7 +265,6 @@ try {
   await call('/vales/' + errado.id_val, admin, undefined, 204, 'DELETE');
   const lista = await call('/vales?id_ab=' + ab.id_ab, moto);
   assert.equal(lista.vales.length, 2);
-  assert.equal(lista.total, '20.00');
   await call('/vales?id_ab=' + ab.id_ab, cliente, undefined, 403);
   const doDia = await call('/vales?' + new URLSearchParams({ dia, id_ent: ent.id_ent }), admin);
   assert.equal(doDia.vales.length, 2);
@@ -314,23 +313,50 @@ try {
   query.delete('repasse');
   const repasse = async () => (await call('/relatorios?' + query, admin)).linhas[0];
   const comDesconto = await repasse();
-  assert.equal(comDesconto.vales, '20');
-  assert.equal(comDesconto.repasse, '8', '28 de ganho menos 20 de vales');
+  assert.equal(comDesconto.vales, '-30');
+  assert.equal(comDesconto.repasse, '-2', '28 de ganho, 20 de vales e 10 de falta no caixa');
   const baixa = (ids, baixado) => ({ ids, baixado });
   const [v1, v2] = lista.vales.map((v) => v.id_val);
   await call('/vales/baixa', moto, baixa([v1], true), 403, 'PATCH');
   await call('/vales/baixa', admin, baixa([v1, v2], true), 204, 'PATCH');
   await call('/vales/baixa', admin, baixa([v1], true), 409, 'PATCH');
-  assert.equal((await repasse()).repasse, '28', 'vale com baixa não desconta');
+  assert.equal((await repasse()).repasse, '18', 'vale com baixa não desconta');
   await call('/vales/baixa', admin, baixa([v1], false), 204, 'PATCH');
   const abertos = await call(
     '/vales?' + new URLSearchParams({ pendentes: 'true', id_ent: ent.id_ent }),
     admin,
   );
   assert.deepEqual(
-    abertos.vales.map((v) => v.id_val),
-    [v1],
+    abertos.vales.map((v) => [v.tp_val, v.vlr_val]),
+    [
+      ['FALTA', '10'],
+      ['VALE', lista.vales[0].vlr_val],
+    ],
   );
+  const ab2 = await call(
+    '/caixa-diario/abrir',
+    admin,
+    { id_ent: ent.id_ent, dt_ab: pre.dt_fim, vlr_ab: '101' },
+    201,
+  );
+  const pre2 = await call(`/caixa-diario/${ab2.id_ab}/previa`, admin);
+  assert.equal(pre2.total_vales, '0.00', 'falta do caixa anterior não entra no novo');
+  const sobra = {
+    dt_fim: pre2.dt_fim,
+    informado: { dinheiro: '102', cartao: '0', vale: '0' },
+    parcial: '0',
+    observacoes: 'Entregou um real a mais',
+  };
+  const cx2 = await call(`/caixa-diario/${ab2.id_ab}/fechar`, admin, sobra);
+  await call(`/caixa-diario/${ab2.id_ab}/fechar`, admin, sobra);
+  await call(`/caixas/${cx2.id_cx}/quitar`, admin, { ref_comprovante: 'sobra-' + suffix }, 204);
+  const [credito, ...outros] = (await call('/vales?id_ab=' + ab2.id_ab, admin)).vales;
+  assert.equal(outros.length, 0, 'fechar de novo não duplica o crédito');
+  assert.equal(credito.tp_val, 'CREDITO');
+  assert.equal(credito.vlr_val, '1');
+  const antes = Number((await repasse()).repasse);
+  query.set('fim', new Date().toISOString());
+  assert.equal(Number((await repasse()).repasse), antes + 1, 'crédito soma no repasse');
   const novo = await call(
     '/pedidos',
     cliente,
