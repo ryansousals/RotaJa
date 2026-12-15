@@ -70,11 +70,16 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
     .first()
     .getByRole('button', { name: 'Entregar troco ao entregador' })
     .click();
-  await page.getByRole('dialog').getByLabel('Entregador', { exact: false }).selectOption({ label: nome });
+  await page
+    .getByRole('dialog')
+    .getByLabel('Entregador', { exact: false })
+    .selectOption({ label: nome });
   await page.getByRole('dialog').getByLabel('Valor', { exact: false }).fill('20');
   await page.getByRole('button', { name: 'Entregar', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('row').filter({ hasText: 'R$ 20,00' }).first()).toContainText('R$ 30,00');
+  await expect(page.getByRole('row').filter({ hasText: 'R$ 20,00' }).first()).toContainText(
+    'R$ 30,00',
+  );
   await page.getByRole('tab', { name: 'Fech. Pendentes', exact: true }).click();
   await page.getByRole('button', { name: 'Registrar parcial de ' + nome, exact: true }).click();
   await page.getByRole('dialog').getByLabel('Dinheiro', { exact: false }).fill('10');
@@ -126,7 +131,15 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
     .getByRole('button', { name: 'Validar quitação' })
     .click();
   await page.getByRole('tab', { name: 'Fech. Concluídos', exact: true }).click();
-  await expect(page.getByRole('row').filter({ hasText: nome })).toContainText('Quitado');
+  const concluido = page.getByRole('row').filter({ hasText: nome });
+  await expect(concluido).toContainText('Administrador');
+  await expect(concluido).toContainText('-R$ 20,00');
+  await expect(page.getByRole('group', { name: 'Totais informados' })).toContainText(
+    'Dinheiro: R$ 40,00',
+  );
+  await concluido.getByRole('button', { name: 'Ver fechamento de ' + nome }).click();
+  await expect(page.getByRole('dialog')).toContainText('Detalhes do fechamento');
+  await page.getByRole('button', { name: 'Fechar', exact: true }).click();
   await page.getByRole('link', { name: 'Entregadores', exact: true }).click();
   await page.getByRole('button', { name: 'Excluir entregador ' + nome, exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('Tem certeza');

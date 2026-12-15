@@ -222,7 +222,7 @@ export function registrarCaixaRegistro(aplicacao) {
                 lte: fim,
               },
             },
-            include: incluir,
+            include: { ...incluir, validador: { select: { nom_usr: true } } },
             orderBy: {
               dt_fim: 'desc',
             },

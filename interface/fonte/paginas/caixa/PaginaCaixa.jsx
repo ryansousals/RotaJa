@@ -9,6 +9,7 @@ import { eOperador } from '../../dominio/permissoes.js';
 import { hojeRel } from '../../utilitarios/periodo-relatorio.js';
 import { Abrir } from './formularios/FormularioAbertura.jsx';
 import { Fechar } from './formularios/FormularioFechamento.jsx';
+import { FechamentosConcluidos } from './componentes/FechamentosConcluidos.jsx';
 import { TabelaCaixas } from './componentes/TabelaCaixas.jsx';
 import { ResumoGeral } from './componentes/ResumoGeral.jsx';
 import { RegistroTroco } from './componentes/RegistroTroco.jsx';
@@ -321,13 +322,8 @@ export function CaixaDiario({ usuario }) {
             )}
           </>
         )}
-        {aba === 'concluidos' && (
-          <TabelaCaixas
-            caixas={caixas}
-            op={op}
-            detalhe={definirDetalhe}
-            quitar={(c) => void quitar(c)}
-          />
+        {aba === 'concluidos' && !carregando && (
+          <FechamentosConcluidos caixas={caixas} detalhe={definirDetalhe} />
         )}
         {aba === 'troco' && (
           <RegistroTroco pendentes={dados.pendentes} atualizarCaixa={atualizar} />
