@@ -241,7 +241,7 @@ export function registrarRelatorios(aplicacao) {
           ['taxa', 'Taxa entrega chamadas', 'moeda'],
           ['comissao', 'Comissão chamadas', 'moeda'],
           ['ganho', 'Repasse chamadas', 'moeda'],
-          ['vales', 'Vales', 'moeda'],
+          ['vales', 'Vales pendentes', 'moeda'],
           ['repasse', 'Repasse total', 'moeda'],
           ['percentual', 'Comissão entrega (%)', 'porcentagem'],
         ].map(([chave, titulo, tipo]) => ({
@@ -249,26 +249,15 @@ export function registrarRelatorios(aplicacao) {
           titulo,
           tipo,
         }));
-        // Vales são do turno, não de uma empresa: com filtro de empresa ficam indisponíveis.
+        // Desconta todo vale pendente até o fim do período, mesmo de semanas anteriores.
+        // Vales não são de uma empresa: com filtro de empresa ficam indisponíveis.
         const vales = f.id_emp
           ? null
           : new Map(
               (
                 await banco.vales.groupBy({
                   by: ['id_ent'],
-                  where: {
-                    id_ent: { in: [...grupos.keys()] },
-                    dt_val: { gte: inicio, lt: fim },
-                    ...(f.repasse === 'NAO_FAZER'
-                      ? { abertura: { caixa: { st_cx: 'QUITADO' } } }
-                      : f.repasse === 'FAZER'
-                        ? {
-                            abertura: {
-                              OR: [{ id_cx: null }, { caixa: { st_cx: { not: 'QUITADO' } } }],
-                            },
-                          }
-                        : {}),
-                  },
+                  where: { id_ent: { in: [...grupos.keys()] }, dt_val: { lt: fim }, dt_bx: null },
                   _sum: { vlr_val: true },
                 })
               ).map((v) => [v.id_ent, v._sum.vlr_val]),
@@ -276,7 +265,8 @@ export function registrarRelatorios(aplicacao) {
         linhas = [...grupos].map(([id, g]) => {
           const t = soma(g, (p) => p.vlr_tx),
             v = soma(g, (p) => p.vlr_ganho_ent),
-            pct = g[0].entregador?.pct_com;
+            pct = g[0].entregador?.pct_com,
+            descontos = vales && (vales.get(id) ?? D());
           return {
             id,
             nome: g[0].entregador?.usuario.nom_usr,
@@ -285,8 +275,8 @@ export function registrarRelatorios(aplicacao) {
             taxa: t,
             comissao: t.minus(v),
             ganho: v,
-            vales: vales && (vales.get(id) ?? D()),
-            repasse: v,
+            vales: descontos,
+            repasse: v.minus(descontos ?? 0),
             // Porcentagem do cadastro; sem ela, a proporção entre comissão e taxas do período.
             percentual: pct ?? (t.isZero() ? null : t.minus(v).div(t).mul(100).toFixed(2)),
           };
@@ -324,7 +314,7 @@ export function registrarRelatorios(aplicacao) {
         comissao: taxa.minus(ganho),
         repasse_empresa: dinheiro.minus(taxa).minus(comissaoEmpresas),
       },
-      nota: 'Chamadas usam o número único do pedido. Vales são abatidos no fechamento de caixa e aparecem aqui para consulta. — significa não disponível. Repasse do entregador = taxas de entrega − comissão. Repasse da empresa = dinheiro recebido − taxas de entrega − comissão. Taxa de serviço não é cobrada. PIX, cartão e online são recebidos diretamente pela loja; somente dinheiro entra na custódia da central. Fazer Repasse = não quitado; Não Fazer Repasse = já quitado. Chamadas filtram criação; repasses filtram conclusão.',
+      nota: 'Chamadas usam o número único do pedido. — significa não disponível. Repasse do entregador = taxas de entrega − comissão − vales pendentes lançados até o fim do período. Vales com baixa não descontam; com filtro de empresa, os vales não entram. Repasse da empresa = dinheiro recebido − taxas de entrega − comissão. Taxa de serviço não é cobrada. PIX, cartão e online são recebidos diretamente pela loja; somente dinheiro entra na custódia da central. Fazer Repasse = não quitado; Não Fazer Repasse = já quitado. Chamadas filtram criação; repasses filtram conclusão.',
     });
   });
 }

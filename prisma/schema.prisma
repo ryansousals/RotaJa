@@ -76,7 +76,8 @@ model usr_usuarios {
   movimentos_caixa mov_movimentos_caixa[]
   fechamentos_gerais ger_fechamentos_caixa[]
   trocos trc_trocos[]
-  vales  vales[]
+  vales  vales[] @relation("vale_autor")
+  vales_baixados vales[] @relation("vale_baixa")
 }
 
 model emp_empresas {
@@ -326,7 +327,7 @@ model trc_trocos {
   @@index([dt_trc])
 }
 
-// Vale retirado pelo entregador no turno; abate do valor a repassar no fechamento.
+// Vale retirado pelo entregador no turno. Sem baixa (dt_bx), desconta do repasse dele.
 model vales {
   id_val     String             @id @default(uuid()) @banco.Uuid
   id_ent     String             @banco.Uuid
@@ -337,7 +338,10 @@ model vales {
   dt_val     DateTime           @default(now()) @banco.Timestamptz(3)
   entregador ent_entregadores   @relation(fields: [id_ent], references: [id_ent])
   abertura   ab_aberturas_caixa @relation(fields: [id_ab], references: [id_ab])
-  autor      usr_usuarios       @relation(fields: [id_usr], references: [id_usr])
+  dt_bx      DateTime?          @banco.Timestamptz(3)
+  id_usr_bx  String?            @banco.Uuid
+  autor      usr_usuarios       @relation("vale_autor", fields: [id_usr], references: [id_usr])
+  baixador   usr_usuarios?      @relation("vale_baixa", fields: [id_usr_bx], references: [id_usr])
   @@index([id_ab])
   @@index([id_ent, dt_val])
 }

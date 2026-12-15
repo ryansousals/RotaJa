@@ -2,8 +2,8 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { banco, transacao } from '../base/banco.js';
 import { exigir } from '../base/permissoes.js';
-import { Falha } from '../base/regras.js';
-import { acessoCaixa } from './diario.js';
+import { Falha, operador } from '../base/regras.js';
+import { periodoDia } from './movimentos.js';
 
 const id = z.string().uuid();
 const dados = z
@@ -16,6 +16,13 @@ const dados = z
     obs_val: z.string().trim().max(200).default(''),
   })
   .strict();
+const filtros = z.object({
+  id_ab: id.optional(),
+  id_ent: id.optional(),
+  dia: z.string().optional(),
+  pendentes: z.literal('true').optional(),
+});
+const nome = { select: { nom_usr: true } };
 
 export const listarVales = (tx, id_ab) =>
   tx.vales.findMany({ where: { id_ab }, orderBy: { dt_val: 'asc' } });
@@ -23,17 +30,28 @@ export const listarVales = (tx, id_ab) =>
 export const somarVales = (vales) =>
   vales.reduce((s, v) => s.plus(v.vlr_val), new Prisma.Decimal(0));
 
-// Vales só mudam enquanto o caixa está aberto; depois fazem parte do fechamento.
+// Lançar e excluir só com o caixa aberto; depois o vale faz parte do fechamento.
 function exigirAberto(abertura) {
   if (abertura.id_cx) throw new Falha(409, 'Caixa já fechado: o vale não pode mais ser alterado');
 }
 
 export function registrarVales(aplicacao) {
   aplicacao.get('/vales', async (requisicao, resposta) => {
-    const id_ab = id.parse(requisicao.query.id_ab);
-    const ab = await banco.ab_aberturas_caixa.findUniqueOrThrow({ where: { id_ab } });
-    await acessoCaixa(banco, resposta.locals.ator, ab.id_ent);
-    const vales = await listarVales(banco, id_ab);
+    const a = resposta.locals.ator;
+    if (!operador(a.tp_usr) && a.tp_usr !== 'ENTREGADOR') throw new Falha(403, 'Acesso restrito');
+    const f = filtros.parse(requisicao.query);
+    const dia = f.dia && periodoDia(f.dia);
+    const vales = await banco.vales.findMany({
+      where: {
+        id_ab: f.id_ab,
+        id_ent: f.id_ent,
+        ...(operador(a.tp_usr) ? {} : { entregador: { id_usr: a.id_usr } }),
+        ...(dia ? { dt_val: { gte: dia.inicio, lt: dia.fim } } : {}),
+        ...(f.pendentes ? { dt_bx: null } : {}),
+      },
+      include: { entregador: { select: { usuario: nome } }, autor: nome, baixador: nome },
+      orderBy: { dt_val: 'desc' },
+    });
     resposta.json({ vales, total: somarVales(vales).toFixed(2) });
   });
   aplicacao.post('/vales', async (requisicao, resposta) => {
@@ -47,6 +65,25 @@ export function registrarVales(aplicacao) {
     });
     resposta.status(201).json(vale);
   });
+  // Baixa (ou reabertura) de um ou vários vales, a qualquer momento.
+  aplicacao.patch('/vales/baixa', async (requisicao, resposta) => {
+    const a = exigir(resposta);
+    const d = z
+      .object({ ids: z.array(id).min(1).max(1000), baixado: z.boolean() })
+      .strict()
+      .parse(requisicao.body);
+    await transacao(async (tx) => {
+      const r = await tx.vales.updateMany({
+        where: { id_val: { in: d.ids }, dt_bx: d.baixado ? null : { not: null } },
+        data: d.baixado
+          ? { dt_bx: new Date(), id_usr_bx: a.id_usr }
+          : { dt_bx: null, id_usr_bx: null },
+      });
+      if (r.count !== new Set(d.ids).size)
+        throw new Falha(409, 'Os vales mudaram: atualize o histórico e tente novamente');
+    });
+    resposta.sendStatus(204);
+  });
   aplicacao.delete('/vales/:id', async (requisicao, resposta) => {
     exigir(resposta);
     const id_val = id.parse(requisicao.params.id);
@@ -56,6 +93,7 @@ export function registrarVales(aplicacao) {
         include: { abertura: true },
       });
       exigirAberto(vale.abertura);
+      if (vale.dt_bx) throw new Falha(409, 'Vale com baixa: reabra antes de excluir');
       await tx.vales.delete({ where: { id_val } });
     });
     resposta.sendStatus(204);

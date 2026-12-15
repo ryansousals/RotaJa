@@ -152,6 +152,14 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
   await expect(page.getByRole('group', { name: 'Totais informados' })).toContainText(
     /Dinheiro: R.*30,00.*Vale: R.*10,00/,
   );
+  await page.getByRole('tab', { name: 'Histórico de Vales', exact: true }).click();
+  const vale = page.getByRole('row').filter({ hasText: 'Combustível' });
+  await expect(vale).toContainText('Pendente');
+  await vale.getByRole('button', { name: 'Dar baixa', exact: true }).click();
+  await expect(vale).toContainText('Baixado');
+  await page.getByLabel('Mostrar vales').selectOption('pendentes');
+  await expect(page.getByText('Nenhum vale pendente.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Fech. Concluídos', exact: true }).click();
   await concluido.getByRole('button', { name: 'Ver fechamento de ' + nome }).click();
   await expect(page.getByRole('dialog')).toContainText('Detalhes do fechamento');
   await page.getByRole('button', { name: 'Fechar', exact: true }).click();

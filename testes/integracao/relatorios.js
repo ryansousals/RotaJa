@@ -220,7 +220,7 @@ try {
   );
   const pre = await call(`/caixa-diario/${ab.id_ab}/previa`, moto);
   assert.deepEqual(pre.sistema, { dinheiro: '100.00', cartao: '300.00' });
-  assert.equal(pre.resumo.vlr_saldo_rep_adm, '102');
+  assert.equal(pre.resumo.vlr_saldo_rep_adm, '130');
   await call(
     '/caixas/fechar',
     admin,
@@ -267,9 +267,11 @@ try {
   assert.equal(lista.vales.length, 2);
   assert.equal(lista.total, '20.00');
   await call('/vales?id_ab=' + ab.id_ab, cliente, undefined, 403);
+  const doDia = await call('/vales?' + new URLSearchParams({ dia, id_ent: ent.id_ent }), admin);
+  assert.equal(doDia.vales.length, 2);
   const comVales = await call(`/caixa-diario/${ab.id_ab}/previa`, admin);
   assert.equal(comVales.total_vales, '20.00');
-  assert.equal(comVales.resumo.vlr_saldo_rep_adm, '82', '102 menos 20 de vales');
+  assert.equal(comVales.resumo.vlr_saldo_rep_adm, '110', '130 menos 20 de vales');
   const body = {
     dt_fim: pre.dt_fim,
     informado: { dinheiro: '120', cartao: '260', vale: '20' },
@@ -286,7 +288,7 @@ try {
   );
   const cx = await call(`/caixa-diario/${ab.id_ab}/fechar`, moto, body);
   assert.equal(cx.conferencia.diferenca, '-10.00');
-  assert.equal(cx.vlr_saldo_rep_adm, '82');
+  assert.equal(cx.vlr_saldo_rep_adm, '110');
   assert.equal(cx.conferencia.vales.length, 2);
   await call('/vales', admin, vale('1'), 409);
   await call('/vales/' + lista.vales[0].id_val, admin, undefined, 409, 'DELETE');
@@ -309,7 +311,26 @@ try {
   query.delete('id_emp');
   query.set('id_ent', ent.id_ent);
   query.set('fim', new Date().toISOString());
-  assert.equal((await call('/relatorios?' + query, admin)).linhas[0].vales, '20');
+  query.delete('repasse');
+  const repasse = async () => (await call('/relatorios?' + query, admin)).linhas[0];
+  const comDesconto = await repasse();
+  assert.equal(comDesconto.vales, '20');
+  assert.equal(comDesconto.repasse, '8', '28 de ganho menos 20 de vales');
+  const baixa = (ids, baixado) => ({ ids, baixado });
+  const [v1, v2] = lista.vales.map((v) => v.id_val);
+  await call('/vales/baixa', moto, baixa([v1], true), 403, 'PATCH');
+  await call('/vales/baixa', admin, baixa([v1, v2], true), 204, 'PATCH');
+  await call('/vales/baixa', admin, baixa([v1], true), 409, 'PATCH');
+  assert.equal((await repasse()).repasse, '28', 'vale com baixa não desconta');
+  await call('/vales/baixa', admin, baixa([v1], false), 204, 'PATCH');
+  const abertos = await call(
+    '/vales?' + new URLSearchParams({ pendentes: 'true', id_ent: ent.id_ent }),
+    admin,
+  );
+  assert.deepEqual(
+    abertos.vales.map((v) => v.id_val),
+    [v1],
+  );
   const novo = await call(
     '/pedidos',
     cliente,

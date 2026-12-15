@@ -2,7 +2,7 @@ import { reais } from '../../../utilitarios/formatacao.js';
 import { cents } from '../utilitarios/centavos.js';
 import { ListaVales } from './ListaVales.jsx';
 
-// Líquido = dinheiro recebido + troco − ganhos − parciais − vales. O total vem calculado do servidor.
+// Líquido = dinheiro recebido + troco − parciais − vales. O total vem calculado do servidor.
 export function ResumoRepasse({ recebido, troco, ganho, parcial, vales, liquido }) {
   const totalVales = vales.reduce((s, v) => s + cents(v.vlr_val), 0) / 100;
   return (
@@ -12,7 +12,6 @@ export function ResumoRepasse({ recebido, troco, ganho, parcial, vales, liquido 
         <dd>{reais(recebido)}</dd>
         {[
           ['(+) Troco e valor da abertura', troco],
-          ['(−) Ganhos do entregador', ganho],
           ['(−) Parciais já entregues', parcial],
         ]
           .filter(([, v]) => cents(v))
@@ -30,6 +29,10 @@ export function ResumoRepasse({ recebido, troco, ganho, parcial, vales, liquido 
         <span>Valor líquido a repassar</span>
         <strong data-testid="liquido">{reais(liquido)}</strong>
       </p>
+      <small>
+        O ganho de {reais(ganho)} não sai do caixa: é pago no repasse, com o desconto dos vales
+        pendentes.
+      </small>
     </section>
   );
 }

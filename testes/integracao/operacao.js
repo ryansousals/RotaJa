@@ -248,7 +248,7 @@ try {
     entregador.token,
     fechamento,
   );
-  assert.equal(caixa.vlr_saldo_rep_adm, '93');
+  assert.equal(caixa.vlr_saldo_rep_adm, '100');
   assert.equal(
     (await chamar(`/caixa-diario/${abertura.id_ab}/fechar`, entregador.token, fechamento)).id_cx,
     caixa.id_cx,

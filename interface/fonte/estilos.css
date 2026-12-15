@@ -1308,6 +1308,11 @@ form > .aviso {
 .resumo-repasse > p strong {
   font-size: 22px;
 }
+.resumo-repasse > small {
+  display: block;
+  padding: 10px 14px;
+  color: var(--suave);
+}
 
 /* ---------- Acesso ---------- */
 

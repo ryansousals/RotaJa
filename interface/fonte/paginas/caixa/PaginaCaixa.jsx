@@ -9,6 +9,7 @@ import { eOperador } from '../../dominio/permissoes.js';
 import { hojeRel } from '../../utilitarios/periodo-relatorio.js';
 import { Abrir } from './formularios/FormularioAbertura.jsx';
 import { Fechar } from './formularios/FormularioFechamento.jsx';
+import { HistoricoVales } from './componentes/HistoricoVales.jsx';
 import { FechamentosConcluidos } from './componentes/FechamentosConcluidos.jsx';
 import { TabelaCaixas } from './componentes/TabelaCaixas.jsx';
 import { ResumoGeral } from './componentes/ResumoGeral.jsx';
@@ -98,6 +99,7 @@ export function CaixaDiario({ usuario }) {
     ['aberturas', 'Abertura de Caixa'],
     ['pendentes', 'Fech. Pendentes'],
     ['concluidos', 'Fech. Concluídos'],
+    ['vales', 'Histórico de Vales'],
     ...(op
       ? [
           ['geral', 'Fech. Geral'],
@@ -341,6 +343,7 @@ export function CaixaDiario({ usuario }) {
         {aba === 'concluidos' && !carregando && (
           <FechamentosConcluidos caixas={caixas} detalhe={definirDetalhe} />
         )}
+        {aba === 'vales' && dia && <HistoricoVales dia={dia} idEnt={idEnt} op={op} revisao={rev} />}
         {aba === 'troco' && (
           <RegistroTroco pendentes={dados.pendentes} atualizarCaixa={atualizar} />
         )}

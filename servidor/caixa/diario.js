@@ -77,8 +77,8 @@ export async function previaCaixa(tx, id_ab, a, fim) {
     resumo = calcularCaixa(pedidos),
     vales = await listarVales(tx, id_ab),
     totalVales = somarVales(vales);
-  // Valor a repassar = dinheiro recebido − ganhos + troco − parciais − vales do turno.
-  resumo.vlr_saldo_rep_adm = resumo.vlr_saldo_rep_adm
+  // Entrega no dia = dinheiro recebido + troco − parciais − vales. O ganho é pago no repasse.
+  resumo.vlr_saldo_rep_adm = resumo.vlr_tot_rec_din
     .plus(ab.vlr_ab)
     .plus(mov.troco)
     .minus(mov.parcial.dinheiro)
@@ -290,7 +290,10 @@ export function registrarCaixaDiario(aplicacao) {
         if (!new Prisma.Decimal(f.parcial).equals(d.total_parcial))
           throw new Falha(409, 'Parciais alterados: atualize a conferência');
         if (!new Prisma.Decimal(f.informado.vale).equals(d.total_vales))
-          throw new Falha(409, 'Vales alterados: atualize a conferência');
+          throw new Falha(
+            409,
+            'Os vales deste caixa não conferem. Atualize a página (F5) e abra o fechamento de novo',
+          );
         const aberturaEfetiva = d.ab.vlr_ab.plus(d.troco).toFixed(2);
         const totais = conferirCaixa(d.sistema, f.informado, aberturaEfetiva, f.parcial);
         if (!new Prisma.Decimal(totais.diferenca).isZero() && !f.observacoes.trim())
