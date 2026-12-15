@@ -236,6 +236,8 @@ try {
   const rel = await call('/relatorios?' + query, admin);
   assert.equal(rel.linhas.length, 1);
   assert.equal(rel.linhas[0].chamadas, 4);
+  for (const removida of ['pedidos', 'arcados', 'tx_ped', 'com_ped'])
+    assert.ok(!rel.colunas.some((c) => c.chave === removida));
   assert.equal(rel.linhas[0].repasse, '28');
   assert.equal(rel.linhas[0].comissao, '12');
   await call('/relatorios?' + query, cliente, undefined, 403);

@@ -214,14 +214,6 @@ export function Relatorios({ usuario }) {
           {dados.tipo === 'entregadores' && (
             <div className="resumos-relatorio">
               <article className="cartao">
-                <h2>Pedidos</h2>
-                <p>Nº de pedidos: 0</p>
-                <p>Comissão dos pedidos: R$ 0,00</p>
-                <p>Taxas dos pedidos: R$ 0,00</p>
-                <p>Acréscimos e devolvidos: —</p>
-                <small>Pedidos de catálogo não são registrados nesta versão.</small>
-              </article>
-              <article className="cartao">
                 <h2>Chamadas</h2>
                 <p>Nº de chamadas: {dados.resumo.chamadas}</p>
                 <p>Comissão: {reais(dados.resumo.comissao)}</p>

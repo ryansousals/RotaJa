@@ -56,7 +56,7 @@ No menu **Relatórios**, escolha chamadas, repasse de empresas ou repasse de ent
 
 - O RotaJá registra chamadas, com um número único compartilhado entre pedido e chamada. Não há catálogo de pedidos separado.
 - Comissão de chamadas = taxa comercial registrada − ganho fixo registrado do entregador. O percentual exibido é a proporção efetiva dessa diferença sobre as taxas do período. Não é aplicada a comissão de 12% do sistema de referência.
-- Comissão de cobrança e taxa de serviço são zero: esses encargos não são cobrados atualmente. Vales, acréscimos avulsos, devolvidos e perdas arcadas não têm lançamento no modelo atual e aparecem como **— (não disponível)**, não como movimentações inventadas. Retorno contratado não equivale a devolução.
+- Comissão de cobrança e taxa de serviço são zero: esses encargos não são cobrados atualmente. Vales, acréscimos avulsos e devolvidos não têm lançamento no modelo atual e aparecem como **— (não disponível)**, não como movimentações inventadas. Retorno contratado não equivale a devolução.
 - Saldo da empresa = dinheiro recebido em custódia − taxas de entrega. PIX, cartão e pagamento online vão diretamente para a loja. Nunca somar esses valores novamente ao repasse.
 - Relatórios de chamadas filtram a data de criação; repasses usam a conclusão. Pedidos não concluídos não produzem saldo financeiro.
 
