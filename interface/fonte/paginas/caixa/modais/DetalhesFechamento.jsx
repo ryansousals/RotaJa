@@ -1,9 +1,12 @@
 import { Modal } from '../../../componentes/Modal.jsx';
 import { data, reais } from '../../../utilitarios/formatacao.js';
 import { Resumo } from '../componentes/ResumoConferencia.jsx';
+import { cartaoDe, sistemaDoCaixa } from '../utilitarios/sistema.js';
 import { nomes } from '../configuracao-conferencia.js';
 export function DetalhesFechamento({ detalhe, definirDetalhe }) {
-  const c = detalhe.conferencia;
+  const c = detalhe.conferencia,
+    sistema = c && sistemaDoCaixa(c.sistema, c.abertura),
+    informado = c && { ...c.informado, cartao: cartaoDe(c.informado) };
   return (
     <Modal
       titulo="Detalhes do fechamento"
@@ -23,18 +26,18 @@ export function DetalhesFechamento({ detalhe, definirDetalhe }) {
                   {k !== 'vale' && (
                     <label className="campo">
                       <span>No sistema</span>
-                      <input readOnly value={reais(c.sistema[k])} />
+                      <input readOnly value={reais(sistema[k])} />
                     </label>
                   )}
                   <label className="campo">
                     <span>Informado</span>
-                    <input readOnly value={reais(c.informado[k] ?? 0)} />
+                    <input readOnly value={reais(informado[k] ?? 0)} />
                   </label>
                 </div>
               </section>
             ))}
           </div>
-          <Resumo c={c} ganho={detalhe.vlr_tot_ganho} />
+          <Resumo c={{ ...c, total_sistema: sistema.total }} ganho={detalhe.vlr_tot_ganho} />
           {c.observacoes && <p>{c.observacoes}</p>}
         </>
       ) : (

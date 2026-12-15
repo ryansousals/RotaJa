@@ -5,6 +5,7 @@ import { Modal } from '../../../componentes/Modal.jsx';
 import { Resumo } from '../componentes/ResumoConferencia.jsx';
 import { nomes } from '../configuracao-conferencia.js';
 import { cents } from '../utilitarios/centavos.js';
+import { sistemaDoCaixa } from '../utilitarios/sistema.js';
 export function Fechar({ previa: p, sair, pronto }) {
   const [informado, definirInformado] = useState({
       dinheiro: '0',
@@ -15,9 +16,10 @@ export function Fechar({ previa: p, sair, pronto }) {
     [obs, definirObs] = useState(''),
     [erro, definirErro] = useState(''),
     [ocupado, definirOcupado] = useState(false);
-  const ts = Object.values(p.sistema).reduce((s, v) => s + cents(v), 0),
+  const abertura = (cents(p.ab.vlr_ab) + cents(p.troco)) / 100,
+    sistema = sistemaDoCaixa(p.sistema, abertura),
     ti = Object.values(informado).reduce((s, v) => s + cents(v), 0),
-    esperado = ts + cents(p.ab.vlr_ab) + cents(p.troco) - cents(parcial);
+    esperado = cents(sistema.total) - cents(parcial);
   return (
     <Modal
       largo
@@ -58,7 +60,7 @@ export function Fechar({ previa: p, sair, pronto }) {
                 {k !== 'vale' && (
                   <label className="campo">
                     <span>No sistema</span>
-                    <input readOnly value={reais(p.sistema[k])} />
+                    <input readOnly value={reais(sistema[k])} />
                   </label>
                 )}
                 <label className="campo">
@@ -99,18 +101,18 @@ export function Fechar({ previa: p, sair, pronto }) {
         <h3>Totais registrados</h3>
         <Resumo
           c={{
-            total_sistema: (ts / 100).toFixed(2),
+            total_sistema: sistema.total,
             total_informado: (ti / 100).toFixed(2),
             parcial,
-            abertura: ((cents(p.ab.vlr_ab) + cents(p.troco)) / 100).toFixed(2),
+            abertura,
             total_esperado: (esperado / 100).toFixed(2),
             diferenca: ((ti - esperado) / 100).toFixed(2),
           }}
           ganho={p.resumo.vlr_tot_ganho}
         />
         <p className="nota-relatorio">
-          Esperado = sistema + abertura (fundo e troco) − parcial. Informado = dinheiro + cartão +
-          vales.
+          Sistema = troco (fundo e entregas de troco) + tudo que os clientes pagaram. Esperado =
+          sistema − parcial. Informado = dinheiro + cartão + vales.
         </p>
         {erro && (
           <p className="aviso erro" role="alert">

@@ -66,13 +66,13 @@ Em **Caixa diário**, abra o caixa com entregador, início, valor inicial e obse
 
 Ao fechar, confira sistema versus informado para dinheiro, cartão, Pix e online. A prévia fixa o fim do período; entregas concluídas depois desse instante ficam para o próximo fechamento. O próximo período pode começar exatamente no fim do anterior para não deixar intervalos descobertos. Aberturas iniciadas à meia-noite incluem as entregas concluídas desde esse horário.
 
-**Esperado = total no sistema + abertura + outros + pós meia-noite − fechamento parcial. Diferença = informado − esperado.** A abertura é dinheiro de troco; inclua-a no dinheiro informado. Cartão/Pix/online representam a conferência dos recebimentos da loja, não dinheiro físico do entregador. Parcial significa retirada já conferida. Ajustes e diferenças exigem observação. Ganhos de entrega ficam separados dessa comparação e o saldo para o ADM conserva a regra dinheiro em custódia − ganhos.
+**Total no sistema = troco (valor da abertura + trocos entregues) + tudo que os clientes pagaram em dinheiro e cartão, sem descontar ganhos de entrega. Esperado = total no sistema − fechamento parcial. Diferença = informado − esperado.** Informado = dinheiro + cartão + vales. Parcial significa retirada já conferida. Diferenças exigem observação. O saldo para o ADM conserva a regra dinheiro em custódia − ganhos. Pix e online de registros antigos contam como cartão.
 
 Salvar cria um fechamento pendente com cópia imutável dos valores, observações, autor e data. A operação valida a quitação com comprovante. Fechamentos antigos continuam disponíveis, identificados como sem conferência detalhada. O índice parcial no PostgreSQL impede duas aberturas simultâneas mesmo sob concorrência.
 
-A aba inicial é **Fech. Pendentes**. As seis abas são Abertura de Caixa, Fech. Pendentes, Fech. Concluídos, Fech. Geral, Fech. Geral Concluído e Registro de Troco. Operação acessa todas; entregador acessa apenas seus próprios caixas, sem registrar trocos ou acertos administrativos.
+A aba inicial é **Abertura de Caixa**. As seis abas são Abertura de Caixa, Fech. Pendentes, Fech. Concluídos, Fech. Geral, Fech. Geral Concluído e Registro de Troco. Operação acessa todas; entregador acessa apenas seus próprios caixas, sem registrar trocos ou acertos administrativos.
 
-Os filtros usam um dia de Fortaleza (padrão: hoje) e entregador. Caixas abertos de turnos anteriores permanecem pendentes até o acerto; a coluna Total no sistema mostra apenas as corridas do dia selecionado, enquanto o fechamento definitivo confere todo o turno. Abertura discrimina fundo inicial, saldo de troco e recebimentos das corridas. Fechamentos quitados são consultados pelo dia do fim do período (fim exclusivo à meia-noite pertence ao dia anterior).
+Os filtros usam um dia de Fortaleza (padrão: hoje) e entregador. Caixas abertos de turnos anteriores permanecem pendentes até o acerto; a coluna Total no sistema inclui o troco e os recebimentos de todo o turno, como no fechamento. Fechamentos quitados são consultados pelo dia do fim do período (fim exclusivo à meia-noite pertence ao dia anterior).
 
 **Disponível** exige entregador e usuário ativos e nenhuma corrida atribuída/em andamento. O servidor também bloqueia o fechamento se houver corrida ativa, mesmo que o botão tenha sido habilitado antes do despacho.
 

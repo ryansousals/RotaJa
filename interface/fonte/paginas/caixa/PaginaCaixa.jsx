@@ -199,9 +199,7 @@ export function CaixaDiario({ usuario }) {
                       </td>
                       <td>
                         {reais(p.total_sistema)}
-                        <small className="celula-detalhe">
-                          Corridas do dia · fundo e troco na abertura
-                        </small>
+                        <small className="celula-detalhe">Troco + recebido dos clientes</small>
                       </td>
                       <td>
                         <span className={'badge ' + (p.disponivel ? 'verde' : 'vermelho')}>

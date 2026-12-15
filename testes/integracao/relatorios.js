@@ -208,7 +208,7 @@ try {
   );
   assert.equal(painel.pendentes.length, 1);
   assert.equal(painel.pendentes[0].disponivel, true);
-  assert.equal(painel.pendentes[0].total_sistema, '400.00');
+  assert.equal(painel.pendentes[0].total_sistema, '460.00');
   assert.equal(painel.pendentes[0].total_parcial, '50.00');
   assert.equal(painel.geral.troco, '10.00');
   await call('/caixa-registro?' + new URLSearchParams({ dia }), cliente, undefined, 403);

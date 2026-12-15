@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Eye } from 'lucide-react';
 import { reais } from '../../../utilitarios/formatacao.js';
 import { cents } from '../utilitarios/centavos.js';
+import { cartaoDe, sistemaDoCaixa } from '../utilitarios/sistema.js';
 
-// Fechamentos antigos podem ter Pix e online, que contam como cartão.
 const formas = [
-  ['Dinheiro', 'verde', ['dinheiro']],
-  ['Cartão', 'azul', ['cartao', 'pix', 'online']],
-  ['Vale', 'ambar', ['vale']],
+  ['Dinheiro', 'verde', (v) => v.dinheiro],
+  ['Cartão', 'azul', cartaoDe],
+  ['Vale', 'ambar', (v) => v.vale],
 ];
 
 export function FechamentosConcluidos({ caixas, detalhe }) {
@@ -18,12 +18,9 @@ export function FechamentosConcluidos({ caixas, detalhe }) {
   // Ao trocar a data, um operador sem fechamentos no dia deixa de filtrar.
   const filtro = operadores.has(operador) ? operador : '';
   const lista = caixas.filter((c) => !filtro || c.id_usr_val === filtro);
-  const total = (chaves) =>
-    lista.reduce(
-      (s, c) => s + chaves.reduce((t, k) => t + cents(c.conferencia?.informado?.[k] ?? 0), 0),
-      0,
-    ) / 100;
-  const valor = (v) => (v === undefined ? '—' : reais(v));
+  const total = (ler) =>
+    lista.reduce((s, c) => s + cents(ler(c.conferencia?.informado ?? {})), 0) / 100;
+  const valor = (v) => (v == null ? '—' : reais(v));
   return (
     <>
       <div className="periodo-bar">
@@ -43,9 +40,9 @@ export function FechamentosConcluidos({ caixas, detalhe }) {
           </select>
         </label>
         <div className="acoes" role="group" aria-label="Totais informados">
-          {formas.map(([nome, cor, chaves]) => (
+          {formas.map(([nome, cor, ler]) => (
             <span className={'badge ' + cor} key={nome}>
-              {nome}: {reais(total(chaves))}
+              {nome}: {reais(total(ler))}
             </span>
           ))}
         </div>
@@ -73,7 +70,12 @@ export function FechamentosConcluidos({ caixas, detalhe }) {
                 <td>
                   <strong>{c.entregador.usuario.nom_usr}</strong>
                 </td>
-                <td>{valor(c.conferencia?.total_sistema)}</td>
+                <td>
+                  {valor(
+                    c.conferencia &&
+                      sistemaDoCaixa(c.conferencia.sistema, c.conferencia.abertura).total,
+                  )}
+                </td>
                 <td>{valor(c.conferencia?.total_informado)}</td>
                 <td>{valor(c.conferencia?.parcial)}</td>
                 <td className={Number(c.conferencia?.diferenca) < 0 ? 'valor-negativo' : ''}>

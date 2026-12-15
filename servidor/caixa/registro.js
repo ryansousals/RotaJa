@@ -201,15 +201,13 @@ export function registrarCaixaRegistro(aplicacao) {
                   dt_mov: 'asc',
                 },
               }),
-              s = somarPedidos(ps.filter((p) => p.dt_conc >= inicio));
+              s = somarPedidos(ps),
+              acumulado = acumularMovimentos(mov);
             pendentes.push({
               ...ab,
-              total_turno: ps
-                .reduce((v, p) => v.plus(p.vlr_rec_din).plus(p.vlr_rec_loja), new Prisma.Decimal(0))
-                .toFixed(2),
               sistema: s,
-              total_sistema: totalValores(s).toFixed(2),
-              ...acumularMovimentos(mov),
+              total_sistema: totalValores(s).plus(ab.vlr_ab).plus(acumulado.troco).toFixed(2),
+              ...acumulado,
               ...(await disponibilidade(tx, ab.id_ent)),
             });
           }

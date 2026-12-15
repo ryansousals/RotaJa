@@ -182,7 +182,9 @@ test('caixa e repasse são gerados e conferidos pelas telas financeiras', async 
     .click();
   const fim = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
     .toISOString()
-    .slice(0, 19);
+    .slice(0, 19)
+    // O navegador recusa segundos zerados em datetime-local.
+    .replace(/:00$/, '');
   await page.getByLabel('Dinheiro informado').fill('100');
   await page.getByRole('button', { name: 'Salvar fechamento' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

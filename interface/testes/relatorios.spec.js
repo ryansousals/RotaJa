@@ -133,6 +133,7 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
   await page.getByRole('tab', { name: 'Fech. Concluídos', exact: true }).click();
   const concluido = page.getByRole('row').filter({ hasText: nome });
   await expect(concluido).toContainText('Administrador');
+  await expect(concluido).toContainText('R$ 70,00');
   await expect(concluido).toContainText('-R$ 20,00');
   await expect(page.getByRole('group', { name: 'Totais informados' })).toContainText(
     'Dinheiro: R$ 40,00',
