@@ -242,6 +242,7 @@ try {
   );
   assert.equal(rel.linhas[0].repasse, '28');
   assert.equal(rel.linhas[0].comissao, '12');
+  assert.equal(Number(rel.linhas[0].percentual), 30);
   await call('/relatorios?' + query, cliente, undefined, 403);
   query.set('tipo', 'empresas');
   const empresas = await call('/relatorios?' + query, cliente);

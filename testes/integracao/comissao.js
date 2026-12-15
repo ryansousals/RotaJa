@@ -166,6 +166,7 @@ try {
     ).linhas[0];
   const doEnt = await relatorio('entregadores');
   assert.deepEqual([doEnt.taxa, doEnt.comissao, doEnt.repasse].map(Number), [10, 2, 8]);
+  assert.equal(Number(doEnt.percentual), 50, 'mostra a porcentagem do cadastro');
   const daLoja = await relatorio('empresas');
   assert.deepEqual(
     [daLoja.recebido, daLoja.taxa, daLoja.comissao, daLoja.repasse].map(Number),

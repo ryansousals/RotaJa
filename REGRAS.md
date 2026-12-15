@@ -63,7 +63,7 @@ No menu **Relatórios**, escolha chamadas, repasse de empresas ou repasse de ent
 **Fazer Repasse** consulta entregas ainda não quitadas; **Não Fazer Repasse** consulta as já quitadas. Esses filtros não executam pagamentos. A quitação continua sendo uma conferência manual com referência do comprovante no Financeiro/Caixa.
 
 - O RotaJá registra chamadas, com um número único compartilhado entre pedido e chamada. Não há catálogo de pedidos separado.
-- Comissão de chamadas = taxa comercial registrada − ganho registrado do entregador. O percentual exibido é a proporção efetiva dessa diferença sobre as taxas do período.
+- Comissão de chamadas = taxa comercial registrada − ganho registrado do entregador. O percentual exibido é o do cadastro do entregador; sem porcentagem no cadastro, é a proporção dessa diferença sobre as taxas do período.
 - Taxa de serviço é zero: não é cobrada atualmente. Vales e chamadas devolvidas não têm lançamento no modelo atual e aparecem como **— (não disponível)**, não como movimentações inventadas. Retorno contratado não equivale a devolução.
 - Saldo da empresa = dinheiro recebido em custódia − taxas de entrega − comissão da empresa. PIX, cartão e pagamento online vão diretamente para a loja. Nunca somar esses valores novamente ao repasse.
 - Relatórios de chamadas filtram a data de criação; repasses usam a conclusão. Pedidos não concluídos não produzem saldo financeiro.

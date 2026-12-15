@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../servicos/cliente-api.js';
-import { reais, data } from '../../utilitarios/formatacao.js';
+import { data, porcentagem, reais } from '../../utilitarios/formatacao.js';
 import { status } from '../../dominio/status-pedido.js';
 import { eOperador } from '../../dominio/permissoes.js';
 import { Download, Printer, Search } from 'lucide-react';
@@ -68,9 +68,11 @@ export function Relatorios({ usuario }) {
       ? '—'
       : t === 'moeda'
         ? reais(String(v))
-        : t === 'data'
-          ? data(String(v))
-          : (status[String(v)] ?? pagamentos[String(v)] ?? String(v));
+        : t === 'porcentagem'
+          ? porcentagem(v)
+          : t === 'data'
+            ? data(String(v))
+            : (status[String(v)] ?? pagamentos[String(v)] ?? String(v));
   return (
     <div className="relatorios">
       <div className="pagina-titulo nao-imprimir">

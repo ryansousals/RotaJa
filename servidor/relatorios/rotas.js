@@ -140,6 +140,7 @@ export function registrarRelatorios(aplicacao) {
         },
         entregador: {
           select: {
+            pct_com: true,
             usuario: {
               select: {
                 nom_usr: true,
@@ -242,7 +243,7 @@ export function registrarRelatorios(aplicacao) {
           ['ganho', 'Repasse chamadas', 'moeda'],
           ['vales', 'Vales', 'moeda'],
           ['repasse', 'Repasse total', 'moeda'],
-          ['percentual', 'Comissão entrega (%)'],
+          ['percentual', 'Comissão entrega (%)', 'porcentagem'],
         ].map(([chave, titulo, tipo]) => ({
           chave,
           titulo,
@@ -250,7 +251,8 @@ export function registrarRelatorios(aplicacao) {
         }));
         linhas = [...grupos].map(([id, g]) => {
           const t = soma(g, (p) => p.vlr_tx),
-            v = soma(g, (p) => p.vlr_ganho_ent);
+            v = soma(g, (p) => p.vlr_ganho_ent),
+            pct = g[0].entregador?.pct_com;
           return {
             id,
             nome: g[0].entregador?.usuario.nom_usr,
@@ -261,7 +263,8 @@ export function registrarRelatorios(aplicacao) {
             ganho: v,
             vales: null,
             repasse: v,
-            percentual: t.isZero() ? null : t.minus(v).div(t).mul(100).toFixed(2),
+            // Porcentagem do cadastro; sem ela, a proporção entre comissão e taxas do período.
+            percentual: pct ?? (t.isZero() ? null : t.minus(v).div(t).mul(100).toFixed(2)),
           };
         });
       }
