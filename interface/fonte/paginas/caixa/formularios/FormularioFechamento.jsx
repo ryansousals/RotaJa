@@ -148,12 +148,12 @@ export function Fechar({ previa, op, sair, pronto }) {
             ganho={p.resumo.vlr_tot_ganho}
           />
           <ResumoRepasse
-            recebido={p.sistema.dinheiro}
+            recebido={p.sistema}
             troco={abertura}
             ganho={p.resumo.vlr_tot_ganho}
-            parcial={p.parcial.dinheiro}
+            parcial={p.parcial}
             vales={p.vales}
-            liquido={p.resumo.vlr_saldo_rep_adm}
+            saldoDinheiro={p.resumo.vlr_saldo_rep_adm}
           />
           <p className="nota-relatorio">
             Sistema = troco (fundo e entregas de troco) + tudo que os clientes pagaram. Esperado =

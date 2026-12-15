@@ -41,12 +41,12 @@ export function DetalhesFechamento({ detalhe, definirDetalhe }) {
           <Resumo c={{ ...c, total_sistema: sistema.total }} ganho={detalhe.vlr_tot_ganho} />
           {c.vales && (
             <ResumoRepasse
-              recebido={c.sistema.dinheiro}
+              recebido={c.sistema}
               troco={c.abertura}
               ganho={detalhe.vlr_tot_ganho}
-              parcial={c.parciais.dinheiro}
+              parcial={c.parciais}
               vales={c.vales}
-              liquido={detalhe.vlr_saldo_rep_adm}
+              saldoDinheiro={detalhe.vlr_saldo_rep_adm}
             />
           )}
           {c.observacoes && <p>{c.observacoes}</p>}
