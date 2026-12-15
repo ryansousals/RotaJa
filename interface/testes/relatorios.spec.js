@@ -114,7 +114,11 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
   await expect(page.getByTestId('liquido')).toHaveText(/45,00/);
   await page.getByRole('button', { name: /Excluir vale de R.*5,00/ }).click();
   await expect(page.getByTestId('liquido')).toHaveText(/50,00/);
+  await page.getByLabel('Dinheiro informado').fill('50');
+  await expect(page.getByText('Tudo conferido')).toBeVisible();
   await page.getByLabel('Dinheiro informado').fill('30');
+  await expect(page.getByText('Falta repassar')).toBeVisible();
+  await expect(page.getByTestId('liquido')).toHaveText(/20,00/);
   await page
     .getByLabel('Observações', { exact: true })
     .fill('Conferência visual: falta de dez reais registrada em teste.');

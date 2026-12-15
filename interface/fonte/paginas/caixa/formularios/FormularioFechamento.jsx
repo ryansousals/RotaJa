@@ -154,6 +154,7 @@ export function Fechar({ previa, op, sair, pronto }) {
             parcial={p.parcial}
             vales={p.vales}
             saldoDinheiro={p.resumo.vlr_saldo_rep_adm}
+            informado={(cents(informado.dinheiro) + cents(informado.cartao)) / 100}
           />
           <p className="nota-relatorio">
             Sistema = troco (fundo e entregas de troco) + tudo que os clientes pagaram. Esperado =
