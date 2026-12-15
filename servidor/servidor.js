@@ -16,6 +16,7 @@ import { registrarBairros } from './bairros/rotas.js';
 import { registrarCaixaDiario } from './caixa/diario.js';
 import { registrarCaixaRegistro } from './caixa/registro.js';
 import { registrarTroco } from './caixa/troco.js';
+import { registrarVales } from './caixa/vales.js';
 import { registrarEmpresas } from './empresas/rotas.js';
 import { registrarPortal } from './empresas/portal.js';
 import { registrarEntregadores } from './entregadores/rotas.js';
@@ -88,6 +89,7 @@ for (const registrar of [
   registrarCaixaDiario,
   registrarCaixaRegistro,
   registrarTroco,
+  registrarVales,
   registrarRelatorios,
 ])
   registrar(aplicacao, dependencias);

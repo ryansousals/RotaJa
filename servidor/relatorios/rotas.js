@@ -249,6 +249,30 @@ export function registrarRelatorios(aplicacao) {
           titulo,
           tipo,
         }));
+        // Vales são do turno, não de uma empresa: com filtro de empresa ficam indisponíveis.
+        const vales = f.id_emp
+          ? null
+          : new Map(
+              (
+                await banco.vales.groupBy({
+                  by: ['id_ent'],
+                  where: {
+                    id_ent: { in: [...grupos.keys()] },
+                    dt_val: { gte: inicio, lt: fim },
+                    ...(f.repasse === 'NAO_FAZER'
+                      ? { abertura: { caixa: { st_cx: 'QUITADO' } } }
+                      : f.repasse === 'FAZER'
+                        ? {
+                            abertura: {
+                              OR: [{ id_cx: null }, { caixa: { st_cx: { not: 'QUITADO' } } }],
+                            },
+                          }
+                        : {}),
+                  },
+                  _sum: { vlr_val: true },
+                })
+              ).map((v) => [v.id_ent, v._sum.vlr_val]),
+            );
         linhas = [...grupos].map(([id, g]) => {
           const t = soma(g, (p) => p.vlr_tx),
             v = soma(g, (p) => p.vlr_ganho_ent),
@@ -261,7 +285,7 @@ export function registrarRelatorios(aplicacao) {
             taxa: t,
             comissao: t.minus(v),
             ganho: v,
-            vales: null,
+            vales: vales && (vales.get(id) ?? D()),
             repasse: v,
             // Porcentagem do cadastro; sem ela, a proporção entre comissão e taxas do período.
             percentual: pct ?? (t.isZero() ? null : t.minus(v).div(t).mul(100).toFixed(2)),
@@ -300,7 +324,7 @@ export function registrarRelatorios(aplicacao) {
         comissao: taxa.minus(ganho),
         repasse_empresa: dinheiro.minus(taxa).minus(comissaoEmpresas),
       },
-      nota: 'Chamadas usam o número único do pedido. O RotaJá não registra pedidos de catálogo, vales ou perdas por devolução: — significa não disponível. Repasse do entregador = taxas de entrega − comissão. Repasse da empresa = dinheiro recebido − taxas de entrega − comissão. Taxa de serviço não é cobrada. PIX, cartão e online são recebidos diretamente pela loja; somente dinheiro entra na custódia da central. Fazer Repasse = não quitado; Não Fazer Repasse = já quitado. Chamadas filtram criação; repasses filtram conclusão.',
+      nota: 'Chamadas usam o número único do pedido. Vales são abatidos no fechamento de caixa e aparecem aqui para consulta. — significa não disponível. Repasse do entregador = taxas de entrega − comissão. Repasse da empresa = dinheiro recebido − taxas de entrega − comissão. Taxa de serviço não é cobrada. PIX, cartão e online são recebidos diretamente pela loja; somente dinheiro entra na custódia da central. Fazer Repasse = não quitado; Não Fazer Repasse = já quitado. Chamadas filtram criação; repasses filtram conclusão.',
     });
   });
 }

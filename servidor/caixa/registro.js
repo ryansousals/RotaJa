@@ -4,6 +4,7 @@ import { banco, transacao } from '../base/banco.js';
 import { operador, Falha } from '../base/regras.js';
 import { previaCaixa } from './diario.js';
 import { restanteTroco } from './troco.js';
+import { listarVales, somarVales } from './vales.js';
 import {
   acumularMovimentos,
   disponibilidade,
@@ -63,6 +64,9 @@ async function consolidar(tx, dia, id_ent) {
       },
     },
   });
+  const vales = somarVales(
+    await tx.vales.findMany({ where: { id_ent, dt_val: { gte: inicio, lt: fim } } }),
+  );
   const caixas = await tx.cx_caixa_entregador.findMany({
     where: {
       id_ent,
@@ -105,7 +109,9 @@ async function consolidar(tx, dia, id_ent) {
       .plus(fundo)
       .plus(mov.troco)
       .minus(mov.parcial.dinheiro)
+      .minus(vales)
       .toFixed(2),
+    total_vales: vales.toFixed(2),
     ganhos: pedidos.reduce((s, p) => s.plus(p.vlr_ganho_ent), new Prisma.Decimal(0)).toFixed(2),
     qtd_entregas: pedidos.length,
     caixas_pendentes: caixas.filter((c) => c.st_cx !== 'QUITADO').length,
@@ -208,6 +214,7 @@ export function registrarCaixaRegistro(aplicacao) {
               sistema: s,
               total_sistema: totalValores(s).plus(ab.vlr_ab).plus(acumulado.troco).toFixed(2),
               ...acumulado,
+              total_vales: somarVales(await listarVales(tx, ab.id_ab)).toFixed(2),
               ...(await disponibilidade(tx, ab.id_ent)),
             });
           }
@@ -331,6 +338,7 @@ export function registrarCaixaRegistro(aplicacao) {
           dinheiro: new Prisma.Decimal(d.sistema.dinheiro)
             .plus(d.ab.vlr_ab)
             .plus(d.troco)
+            .minus(d.total_vales)
             .toFixed(2),
         };
         somarValores(disponivel, d.parcial, -1);

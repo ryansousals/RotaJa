@@ -9,6 +9,7 @@ export function ResumoGeral({ g }) {
           ['Fundo inicial liberado', g.fundo_inicial],
           ['Troco líquido', g.troco],
           ['Parciais registrados', g.total_parcial],
+          ['Vales lançados', g.total_vales],
           ['Dinheiro após parciais (antes do acerto final)', g.dinheiro_a_conferir],
           ['Ganhos dos entregadores', g.ganhos],
         ].map(([n, v]) => (

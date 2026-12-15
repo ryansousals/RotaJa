@@ -100,7 +100,21 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
     .click();
   await expect(page.getByRole('heading', { name: 'Fechamento diário', exact: true })).toBeVisible();
   await expect(page.getByRole('dialog').locator('.valor-negativo')).toContainText('60,00');
-  await page.getByLabel('Dinheiro informado').fill('40');
+  for (const [valor, motivo] of [
+    ['10', 'Combustível'],
+    ['5', 'Engano'],
+  ]) {
+    await page.getByRole('button', { name: 'Lançar Vale', exact: true }).click();
+    const janela = page.getByRole('dialog').filter({ hasText: 'Valor do vale' });
+    await janela.getByLabel('Valor do vale').fill(valor);
+    await janela.getByLabel('Motivo').fill(motivo);
+    await janela.getByRole('button', { name: 'Lançar vale', exact: true }).click();
+    await expect(janela).toHaveCount(0);
+  }
+  await expect(page.getByTestId('liquido')).toHaveText(/45,00/);
+  await page.getByRole('button', { name: /Excluir vale de R.*5,00/ }).click();
+  await expect(page.getByTestId('liquido')).toHaveText(/50,00/);
+  await page.getByLabel('Dinheiro informado').fill('30');
   await page
     .getByLabel('Observações', { exact: true })
     .fill('Conferência visual: falta de dez reais registrada em teste.');
@@ -136,7 +150,7 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
   await expect(concluido).toContainText('R$ 70,00');
   await expect(concluido).toContainText('-R$ 20,00');
   await expect(page.getByRole('group', { name: 'Totais informados' })).toContainText(
-    'Dinheiro: R$ 40,00',
+    /Dinheiro: R.*30,00.*Vale: R.*10,00/,
   );
   await concluido.getByRole('button', { name: 'Ver fechamento de ' + nome }).click();
   await expect(page.getByRole('dialog')).toContainText('Detalhes do fechamento');

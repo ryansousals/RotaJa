@@ -76,6 +76,7 @@ model usr_usuarios {
   movimentos_caixa mov_movimentos_caixa[]
   fechamentos_gerais ger_fechamentos_caixa[]
   trocos trc_trocos[]
+  vales  vales[]
 }
 
 model emp_empresas {
@@ -114,6 +115,7 @@ model ent_entregadores {
   pedidos  ped_pedidos[]
   caixas   cx_caixa_entregador[]
   aberturas ab_aberturas_caixa[]
+  vales    vales[]
 }
 
 model bai_bairros {
@@ -217,6 +219,7 @@ model cx_caixa_entregador {
   vlr_fundo_cx Decimal @default(0) @banco.Decimal(12, 2)
   vlr_troco_cx Decimal @default(0) @banco.Decimal(12, 2)
   vlr_parcial_din Decimal @default(0) @banco.Decimal(12, 2)
+  vlr_vales Decimal @default(0) @banco.Decimal(12, 2)
 
   @@unique([id_ent, dt_ini, dt_fim])
 }
@@ -272,6 +275,7 @@ model ab_aberturas_caixa {
   caixa cx_caixa_entregador? @relation(fields: [id_cx], references: [id_cx])
   autor usr_usuarios @relation(fields: [id_usr], references: [id_usr])
   movimentos mov_movimentos_caixa[]
+  vales vales[]
   @@index([id_ent, dt_ab])
 }
 
@@ -320,4 +324,20 @@ model trc_trocos {
   autor      usr_usuarios           @relation(fields: [id_usr], references: [id_usr])
   movimentos mov_movimentos_caixa[]
   @@index([dt_trc])
+}
+
+// Vale retirado pelo entregador no turno; abate do valor a repassar no fechamento.
+model vales {
+  id_val     String             @id @default(uuid()) @banco.Uuid
+  id_ent     String             @banco.Uuid
+  id_ab      String             @banco.Uuid
+  id_usr     String             @banco.Uuid
+  vlr_val    Decimal            @banco.Decimal(10, 2)
+  obs_val    String             @default("") @banco.VarChar(200)
+  dt_val     DateTime           @default(now()) @banco.Timestamptz(3)
+  entregador ent_entregadores   @relation(fields: [id_ent], references: [id_ent])
+  abertura   ab_aberturas_caixa @relation(fields: [id_ab], references: [id_ab])
+  autor      usr_usuarios       @relation(fields: [id_usr], references: [id_usr])
+  @@index([id_ab])
+  @@index([id_ent, dt_val])
 }

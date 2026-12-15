@@ -9,6 +9,7 @@ import { Prisma } from '@prisma/client';
 import { banco, transacao } from '../base/banco.js';
 import { calcularCaixa, Falha, operador } from '../base/regras.js';
 import { conferirCaixa } from './conferencia.js';
+import { listarVales, somarVales } from './vales.js';
 const moeda = z.string().regex(/^\d{1,9}(\.\d{1,2})?$/);
 const valores = z
   .object({
@@ -73,11 +74,15 @@ export async function previaCaixa(tx, id_ab, a, fim) {
     },
   });
   const mov = acumularMovimentos(movimentos),
-    resumo = calcularCaixa(pedidos);
+    resumo = calcularCaixa(pedidos),
+    vales = await listarVales(tx, id_ab),
+    totalVales = somarVales(vales);
+  // Valor a repassar = dinheiro recebido − ganhos + troco − parciais − vales do turno.
   resumo.vlr_saldo_rep_adm = resumo.vlr_saldo_rep_adm
     .plus(ab.vlr_ab)
     .plus(mov.troco)
-    .minus(mov.parcial.dinheiro);
+    .minus(mov.parcial.dinheiro)
+    .minus(totalVales);
   return {
     ab,
     pedidos,
@@ -85,6 +90,8 @@ export async function previaCaixa(tx, id_ab, a, fim) {
     resumo,
     dt_fim: fim.toISOString(),
     movimentos,
+    vales,
+    total_vales: totalVales.toFixed(2),
     ...mov,
   };
 }
@@ -233,6 +240,8 @@ export function registrarCaixaDiario(aplicacao) {
       parcial: d.parcial,
       total_parcial: d.total_parcial,
       movimentos: d.movimentos,
+      vales: d.vales,
+      total_vales: d.total_vales,
     });
   });
   aplicacao.post('/caixa-diario/:id/fechar', async (requisicao, resposta) => {
@@ -280,6 +289,8 @@ export function registrarCaixaDiario(aplicacao) {
         const d = await previaCaixa(tx, id_ab, a, new Date(f.dt_fim));
         if (!new Prisma.Decimal(f.parcial).equals(d.total_parcial))
           throw new Falha(409, 'Parciais alterados: atualize a conferência');
+        if (!new Prisma.Decimal(f.informado.vale).equals(d.total_vales))
+          throw new Falha(409, 'Vales alterados: atualize a conferência');
         const aberturaEfetiva = d.ab.vlr_ab.plus(d.troco).toFixed(2);
         const totais = conferirCaixa(d.sistema, f.informado, aberturaEfetiva, f.parcial);
         if (!new Prisma.Decimal(totais.diferenca).isZero() && !f.observacoes.trim())
@@ -294,6 +305,7 @@ export function registrarCaixaDiario(aplicacao) {
             vlr_fundo_cx: d.ab.vlr_ab,
             vlr_troco_cx: d.troco,
             vlr_parcial_din: d.parcial.dinheiro,
+            vlr_vales: d.total_vales,
             st_cx: 'AGUARDANDO_VALIDACAO',
             conferencia: {
               ...f,
@@ -302,6 +314,12 @@ export function registrarCaixaDiario(aplicacao) {
               fundo_inicial: d.ab.vlr_ab.toFixed(2),
               troco: d.troco,
               parciais: d.parcial,
+              vales: d.vales.map(({ id_val, vlr_val, obs_val, dt_val }) => ({
+                id_val,
+                vlr_val: vlr_val.toFixed(2),
+                obs_val,
+                dt_val: dt_val.toISOString(),
+              })),
               ...totais,
               id_usr: a.id_usr,
               dt_reg: new Date().toISOString(),

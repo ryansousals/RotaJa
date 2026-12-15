@@ -1,6 +1,7 @@
 import { Modal } from '../../../componentes/Modal.jsx';
 import { data, reais } from '../../../utilitarios/formatacao.js';
 import { Resumo } from '../componentes/ResumoConferencia.jsx';
+import { ResumoRepasse } from '../componentes/ResumoRepasse.jsx';
 import { cartaoDe, sistemaDoCaixa } from '../utilitarios/sistema.js';
 import { nomes } from '../configuracao-conferencia.js';
 export function DetalhesFechamento({ detalhe, definirDetalhe }) {
@@ -38,6 +39,16 @@ export function DetalhesFechamento({ detalhe, definirDetalhe }) {
             ))}
           </div>
           <Resumo c={{ ...c, total_sistema: sistema.total }} ganho={detalhe.vlr_tot_ganho} />
+          {c.vales && (
+            <ResumoRepasse
+              recebido={c.sistema.dinheiro}
+              troco={c.abertura}
+              ganho={detalhe.vlr_tot_ganho}
+              parcial={c.parciais.dinheiro}
+              vales={c.vales}
+              liquido={detalhe.vlr_saldo_rep_adm}
+            />
+          )}
           {c.observacoes && <p>{c.observacoes}</p>}
         </>
       ) : (

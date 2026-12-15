@@ -254,6 +254,22 @@ try {
   assert.equal(chamadas.linhas.find((p) => p.pagamento === 'CARTAO_LOJA').saldo, '-10');
   query.set('id_emp', randomUUID());
   assert.equal((await call('/relatorios?' + query, cliente)).linhas.length, 0);
+  const vale = (vlr_val, obs_val) => ({ id_ab: ab.id_ab, vlr_val, obs_val });
+  await call('/vales', moto, vale('20'), 403);
+  await call('/vales', admin, vale('0'), 422);
+  await call('/vales', admin, vale('15', 'Combustível'), 201);
+  await call('/vales', admin, vale('5'), 201);
+  const errado = await call('/vales', admin, vale('7', 'Engano'), 201);
+  assert.equal(errado.id_ent, ent.id_ent);
+  await call('/vales/' + errado.id_val, moto, undefined, 403, 'DELETE');
+  await call('/vales/' + errado.id_val, admin, undefined, 204, 'DELETE');
+  const lista = await call('/vales?id_ab=' + ab.id_ab, moto);
+  assert.equal(lista.vales.length, 2);
+  assert.equal(lista.total, '20.00');
+  await call('/vales?id_ab=' + ab.id_ab, cliente, undefined, 403);
+  const comVales = await call(`/caixa-diario/${ab.id_ab}/previa`, admin);
+  assert.equal(comVales.total_vales, '20.00');
+  assert.equal(comVales.resumo.vlr_saldo_rep_adm, '82', '102 menos 20 de vales');
   const body = {
     dt_fim: pre.dt_fim,
     informado: { dinheiro: '120', cartao: '260', vale: '20' },
@@ -262,9 +278,18 @@ try {
   };
   await call(`/caixa-diario/${ab.id_ab}/fechar`, moto, body, 422);
   body.observacoes = 'Diferença de R$ 10,00 registrada pelo teste';
+  await call(
+    `/caixa-diario/${ab.id_ab}/fechar`,
+    moto,
+    { ...body, informado: { ...body.informado, vale: '0' } },
+    409,
+  );
   const cx = await call(`/caixa-diario/${ab.id_ab}/fechar`, moto, body);
   assert.equal(cx.conferencia.diferenca, '-10.00');
-  assert.equal(cx.vlr_saldo_rep_adm, '102');
+  assert.equal(cx.vlr_saldo_rep_adm, '82');
+  assert.equal(cx.conferencia.vales.length, 2);
+  await call('/vales', admin, vale('1'), 409);
+  await call('/vales/' + lista.vales[0].id_val, admin, undefined, 409, 'DELETE');
   await call('/caixa-registro/movimentos', admin, movimento('TROCO_ENTRADA', '1'), 409);
   assert.equal((await call(`/caixa-diario/${ab.id_ab}/fechar`, moto, body)).id_cx, cx.id_cx);
   await call('/entregadores/' + ent.id_ent, admin, undefined, 409, 'DELETE');
@@ -281,6 +306,10 @@ try {
   assert.equal((await call('/relatorios?' + query, admin)).linhas.length, 0);
   query.set('repasse', 'NAO_FAZER');
   assert.equal((await call('/relatorios?' + query, admin)).linhas.length, 1);
+  query.delete('id_emp');
+  query.set('id_ent', ent.id_ent);
+  query.set('fim', new Date().toISOString());
+  assert.equal((await call('/relatorios?' + query, admin)).linhas[0].vales, '20');
   const novo = await call(
     '/pedidos',
     cliente,

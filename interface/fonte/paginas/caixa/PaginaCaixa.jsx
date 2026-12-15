@@ -13,6 +13,7 @@ import { FechamentosConcluidos } from './componentes/FechamentosConcluidos.jsx';
 import { TabelaCaixas } from './componentes/TabelaCaixas.jsx';
 import { ResumoGeral } from './componentes/ResumoGeral.jsx';
 import { RegistroTroco } from './componentes/RegistroTroco.jsx';
+import { LancarVale } from './formularios/FormularioVale.jsx';
 import { Lancar } from './formularios/FormularioMovimento.jsx';
 import { inicial } from './configuracao-registro.js';
 export function CaixaDiario({ usuario }) {
@@ -29,6 +30,7 @@ export function CaixaDiario({ usuario }) {
   const [novo, definirNovo] = useState(false),
     [pre, definirPre] = useState(null),
     [parcial, definirParcial] = useState(null),
+    [vale, definirVale] = useState(null),
     [visao, definirVisao] = useState(null),
     [detalhe, definirDetalhe] = useState(null),
     [geral, definirGeral] = useState(false);
@@ -184,6 +186,7 @@ export function CaixaDiario({ usuario }) {
                       'Total no sistema',
                       'Disponível',
                       'Fechamento parcial',
+                      'Vales',
                       'Fechamento',
                     ].map((t) => (
                       <th key={t}>{t}</th>
@@ -226,6 +229,21 @@ export function CaixaDiario({ usuario }) {
                             <ChartPie size={16} />
                           </button>
                           <span>{reais(p.total_parcial)}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="acoes">
+                          {op && (
+                            <button
+                              className="btn compacto"
+                              title="Lançar vale"
+                              aria-label={`Lançar vale de ${p.entregador.usuario.nom_usr}`}
+                              onClick={() => definirVale(p)}
+                            >
+                              <Plus size={16} />
+                            </button>
+                          )}
+                          <span>{reais(p.total_vales)}</span>
                         </div>
                       </td>
                       <td>
@@ -383,7 +401,11 @@ export function CaixaDiario({ usuario }) {
       {pre && (
         <Fechar
           previa={pre}
-          sair={() => definirPre(null)}
+          op={op}
+          sair={() => {
+            definirPre(null);
+            atualizar();
+          }}
           pronto={() => {
             definirPre(null);
             atualizar();
@@ -396,6 +418,16 @@ export function CaixaDiario({ usuario }) {
           sair={() => definirParcial(null)}
           pronto={() => {
             definirParcial(null);
+            atualizar();
+          }}
+        />
+      )}
+      {vale && (
+        <LancarVale
+          abertura={vale}
+          sair={() => definirVale(null)}
+          pronto={() => {
+            definirVale(null);
             atualizar();
           }}
         />

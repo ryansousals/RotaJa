@@ -1240,6 +1240,75 @@ form > .aviso {
   gap: 12px;
 }
 
+.conferencia-grid > .campo {
+  align-content: start;
+}
+.conferencia-forma.vale h3 {
+  border-color: var(--ambar);
+}
+.conferencia-forma.vale > div {
+  align-items: center;
+}
+.lista-vales {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lista-vales li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--borda);
+}
+.lista-vales span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lista-vales small {
+  display: block;
+  color: var(--suave);
+}
+
+/* Resumo do repasse: faixa final escura para destacar o valor líquido. */
+.resumo-repasse {
+  margin: 12px 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+.resumo-repasse dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin: 0;
+  padding: 14px;
+}
+.resumo-repasse dl > div {
+  display: contents;
+}
+.resumo-repasse dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.resumo-repasse .lista-vales {
+  padding: 0 14px 8px 28px;
+}
+.resumo-repasse > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+  color: #ffffff;
+  background: var(--texto);
+}
+.resumo-repasse > p strong {
+  font-size: 22px;
+}
+
 /* ---------- Acesso ---------- */
 
 .login {

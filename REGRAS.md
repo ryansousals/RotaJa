@@ -64,7 +64,7 @@ No menu **Relatórios**, escolha chamadas, repasse de empresas ou repasse de ent
 
 - O RotaJá registra chamadas, com um número único compartilhado entre pedido e chamada. Não há catálogo de pedidos separado.
 - Comissão de chamadas = taxa comercial registrada − ganho registrado do entregador. O percentual exibido é o do cadastro do entregador; sem porcentagem no cadastro, é a proporção dessa diferença sobre as taxas do período.
-- Taxa de serviço é zero: não é cobrada atualmente. Vales e chamadas devolvidas não têm lançamento no modelo atual e aparecem como **— (não disponível)**, não como movimentações inventadas. Retorno contratado não equivale a devolução.
+- Taxa de serviço é zero: não é cobrada atualmente. A coluna Vales soma os vales lançados no período, só para consulta: eles são abatidos no fechamento de caixa, não no Repasse total. Chamadas devolvidas não têm lançamento no modelo atual e aparecem como **— (não disponível)**, não como movimentações inventadas. Retorno contratado não equivale a devolução.
 - Saldo da empresa = dinheiro recebido em custódia − taxas de entrega − comissão da empresa. PIX, cartão e pagamento online vão diretamente para a loja. Nunca somar esses valores novamente ao repasse.
 - Relatórios de chamadas filtram a data de criação; repasses usam a conclusão. Pedidos não concluídos não produzem saldo financeiro.
 
@@ -86,7 +86,9 @@ Os filtros usam um dia de Fortaleza (padrão: hoje) e entregador. Caixas abertos
 
 O lápis registra acertos parciais com valores separados por dinheiro, Pix, cartão e online. O gráfico mostra seus totais e histórico. Valores já conferidos são descontados da conferência seguinte. O ícone de caixa abre o fechamento definitivo. Troco de entrada aumenta o dinheiro em poder do entregador; troco de saída representa devolução à central. Trocos e parciais preservam autor, observação e horário; chaves de idempotência evitam duplicação. Não é permitido retirar ou conferir mais que o saldo disponível. Lançamentos não são apagados ou editados retroativamente.
 
-**Saldo restante para ADM no caixa diário = dinheiro recebido + fundo inicial + troco líquido − ganhos − parciais em dinheiro.** Pix/cartão/online continuam diretamente com a loja. Esta fórmula substitui a simplificação da seção anterior para caixas com abertura; caixas antigos são preservados. A diferença de conferência continua separada, sem alterar automaticamente o valor das entregas. O parcial exibido na modal vem dos lançamentos, não de um campo livre.
+**Vales:** a operação lança em **Fech. Pendentes** (coluna Vales) ou no botão **Lançar Vale** do fechamento, com valor e motivo opcional. Data, hora, entregador e caixa são registrados automaticamente na tabela `vales`. Pode haver vários por turno. Enquanto o caixa está aberto, o vale pode ser excluído; depois do fechamento, não. O total entra sozinho no valor informado (não é mais digitado) e é abatido do valor líquido a repassar.
+
+**Saldo restante para ADM no caixa diário = dinheiro recebido + fundo inicial + troco líquido − ganhos − parciais em dinheiro − vales do turno.** Pix/cartão/online continuam diretamente com a loja. Esta fórmula substitui a simplificação da seção anterior para caixas com abertura; caixas antigos são preservados. A diferença de conferência continua separada, sem alterar automaticamente o valor das entregas. O parcial exibido na modal vem dos lançamentos, não de um campo livre.
 
 Fech. Geral mostra a movimentação do dia e os totais por forma de pagamento. O dinheiro após parciais é um total anterior ao acerto final, não saldo bancário. Encerrar exige dia terminado e todos os caixas daquele dia quitados. O encerramento sempre inclui toda a operação, mesmo com filtro individual, e arquiva uma fotografia imutável com autor/data/observação. Novas aberturas ou fechamentos retroativos no dia encerrado são rejeitados. Não há transferência bancária automática.
 
