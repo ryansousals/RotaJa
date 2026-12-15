@@ -161,7 +161,8 @@ export function registrarRelatorios(aplicacao) {
     const concluidas = ps.filter((p) => p.st_ped === 'CONCLUIDO');
     const taxa = soma(concluidas, (p) => p.vlr_tx),
       ganho = soma(concluidas, (p) => p.vlr_ganho_ent),
-      dinheiro = soma(concluidas, (p) => p.vlr_rec_din);
+      dinheiro = soma(concluidas, (p) => p.vlr_rec_din),
+      comissaoEmpresas = soma(concluidas, (p) => p.vlr_com_emp);
     let colunas = [];
     let linhas = [];
     if (f.tipo === 'chamadas') {
@@ -176,7 +177,7 @@ export function registrarRelatorios(aplicacao) {
         ['modal', 'Tipo de entrega'],
         ['pagamento', 'Forma de pagamento'],
         ['recebido', 'Valor recebido', 'moeda'],
-        ['comissao', 'Comissão de cobrança', 'moeda'],
+        ['comissao', 'Comissão da empresa', 'moeda'],
         ['servico', 'Taxa de serviço', 'moeda'],
         ['taxa', 'Taxa de entrega', 'moeda'],
         ['saldo', 'Saldo da loja', 'moeda'],
@@ -196,10 +197,10 @@ export function registrarRelatorios(aplicacao) {
         modal: 'Moto',
         pagamento: p.st_pag === 'PAGO' ? 'Pago na loja' : (p.tp_rec ?? p.tp_pag_prev),
         recebido: p.vlr_rec_din.plus(p.vlr_rec_loja),
-        comissao: '0.00',
+        comissao: p.vlr_com_emp,
         servico: '0.00',
         taxa: p.vlr_tx,
-        saldo: p.st_ped === 'CONCLUIDO' ? p.vlr_rec_din.minus(p.vlr_tx) : null,
+        saldo: p.st_ped === 'CONCLUIDO' ? p.vlr_rec_din.minus(p.vlr_tx).minus(p.vlr_com_emp) : null,
       }));
     } else {
       const grupos = new Map();
@@ -214,6 +215,7 @@ export function registrarRelatorios(aplicacao) {
           ['recebido', 'Dinheiro em custódia', 'moeda'],
           ['direto', 'Recebido direto na loja', 'moeda'],
           ['taxa', 'Taxas de entrega', 'moeda'],
+          ['comissao', 'Comissão', 'moeda'],
           ['repasse', 'Saldo do repasse', 'moeda'],
         ].map(([chave, titulo, tipo]) => ({
           chave,
@@ -227,7 +229,8 @@ export function registrarRelatorios(aplicacao) {
           recebido: soma(g, (p) => p.vlr_rec_din),
           direto: soma(g, (p) => p.vlr_rec_loja),
           taxa: soma(g, (p) => p.vlr_tx),
-          repasse: soma(g, (p) => p.vlr_rec_din.minus(p.vlr_tx)),
+          comissao: soma(g, (p) => p.vlr_com_emp),
+          repasse: soma(g, (p) => p.vlr_rec_din.minus(p.vlr_tx).minus(p.vlr_com_emp)),
         }));
       } else {
         colunas = [
@@ -292,9 +295,9 @@ export function registrarRelatorios(aplicacao) {
         taxa,
         ganho,
         comissao: taxa.minus(ganho),
-        repasse_empresa: dinheiro.minus(taxa),
+        repasse_empresa: dinheiro.minus(taxa).minus(comissaoEmpresas),
       },
-      nota: 'Chamadas usam o número único do pedido. O RotaJá não registra pedidos de catálogo, vales ou perdas por devolução: — significa não disponível. Comissão de chamadas é a diferença entre taxa e ganho fixo do entregador, não um desconto adicional. Comissão de cobrança e taxa de serviço não são cobradas. PIX, cartão e online são recebidos diretamente pela loja; somente dinheiro entra na custódia da central. Fazer Repasse = não quitado; Não Fazer Repasse = já quitado. Chamadas filtram criação; repasses filtram conclusão.',
+      nota: 'Chamadas usam o número único do pedido. O RotaJá não registra pedidos de catálogo, vales ou perdas por devolução: — significa não disponível. Repasse do entregador = taxas de entrega − comissão. Repasse da empresa = dinheiro recebido − taxas de entrega − comissão. Taxa de serviço não é cobrada. PIX, cartão e online são recebidos diretamente pela loja; somente dinheiro entra na custódia da central. Fazer Repasse = não quitado; Não Fazer Repasse = já quitado. Chamadas filtram criação; repasses filtram conclusão.',
     });
   });
 }

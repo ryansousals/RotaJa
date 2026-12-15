@@ -1,7 +1,7 @@
 import { hash } from 'bcryptjs';
 import { z } from 'zod';
 import { banco, transacao } from '../base/banco.js';
-import { Falha } from '../base/regras.js';
+import { Falha, percentual } from '../base/regras.js';
 import { ator, exigirOperador, exigir } from '../base/permissoes.js';
 
 const id = z.string().uuid();
@@ -24,6 +24,7 @@ export function registrarEntregadores(aplicacao, { io }) {
         doc_cpf: z.string().regex(/^\d{11}$/),
         pla_moto: z.string().min(7).max(8),
         tel_ent: z.string().regex(/^\+?\d{10,15}$/),
+        pct_com: percentual.optional(),
       })
       .parse(requisicao.body);
     const u = await banco.usr_usuarios.findUnique({
@@ -85,6 +86,7 @@ export function registrarEntregadores(aplicacao, { io }) {
         doc_cpf: z.string().regex(/^\d{11}$/),
         pla_moto: z.string().min(7).max(8),
         tel_ent: z.string().regex(/^\+?\d{10,15}$/),
+        pct_com: percentual.optional(),
       })
       .strict()
       .parse(requisicao.body);
@@ -110,23 +112,27 @@ export function registrarEntregadores(aplicacao, { io }) {
     );
   });
   aplicacao.patch('/entregadores/:id', async (requisicao, resposta) => {
-    exigir(resposta);
+    const a = exigir(resposta);
+    const dados = z
+      .object({
+        st_atv: z.boolean(),
+        pla_moto: z.string().min(7).max(8).optional(),
+        tel_ent: z
+          .string()
+          .regex(/^\+?\d{10,15}$/)
+          .optional(),
+        pct_com: percentual.nullable().optional(),
+      })
+      .parse(requisicao.body);
+    if (dados.pct_com !== undefined && a.tp_usr !== 'ADMINISTRADOR')
+      throw new Falha(403, 'Somente o administrador altera a comissão');
     resposta.json(
       await banco.ent_entregadores.update({
         where: {
           id_ent: id.parse(requisicao.params.id),
           dt_exc: null,
         },
-        data: z
-          .object({
-            st_atv: z.boolean(),
-            pla_moto: z.string().min(7).max(8).optional(),
-            tel_ent: z
-              .string()
-              .regex(/^\+?\d{10,15}$/)
-              .optional(),
-          })
-          .parse(requisicao.body),
+        data: dados,
       }),
     );
   });

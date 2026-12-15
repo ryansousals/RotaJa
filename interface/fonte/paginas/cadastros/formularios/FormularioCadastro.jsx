@@ -52,6 +52,7 @@ export function CadastroForm({ pagina, registro, usuario, fechar, pronto }) {
               rota,
               {
                 ...d,
+                ...(d.pct_com === '' ? { pct_com: null } : {}),
                 ...(pagina === 'bairros'
                   ? {
                       st_sob_consulta: d.st_sob_consulta === 'true',
@@ -87,7 +88,7 @@ export function CadastroForm({ pagina, registro, usuario, fechar, pronto }) {
               titulo="Senha inicial (mínimo 5 caracteres)"
               nome="senha"
               tipo="password"
-              padrao=".{16,100}"
+              padrao=".{5,100}"
             />
             {pagina === 'usuarios' && (
               <Selecao titulo="Perfil de acesso" nome="tp_usr" valor="REMETENTE">
@@ -134,6 +135,17 @@ export function CadastroForm({ pagina, registro, usuario, fechar, pronto }) {
             <Campo titulo="Bairro da loja" nome="bai_emp" valor={emp?.bai_emp} />
             <Campo titulo="Cidade" nome="cid_emp" valor={emp?.cid_emp} />
             <Campo titulo="UF" nome="uf_emp" valor={emp?.uf_emp} padrao="[A-Z]{2}" />
+            {(!registro || usuario.tp_usr === 'ADMINISTRADOR') && (
+              <Campo
+                titulo="Comissão da central (%)"
+                nome="pct_com"
+                tipo="number"
+                passo="0.01"
+                min="0"
+                max="100"
+                valor={emp?.pct_com ?? ''}
+              />
+            )}
           </>
         )}
         {pagina === 'entregadores' && (
@@ -152,6 +164,18 @@ export function CadastroForm({ pagina, registro, usuario, fechar, pronto }) {
               valor={ent?.tel_ent}
               padrao="[+]?[0-9]{10,15}"
             />
+            {(!registro || usuario.tp_usr === 'ADMINISTRADOR') && (
+              <Campo
+                titulo="Comissão da central (%)"
+                nome="pct_com"
+                tipo="number"
+                passo="0.01"
+                min="0"
+                max="100"
+                valor={ent?.pct_com ?? ''}
+                obrigatorio={!registro || registro.pct_com !== null}
+              />
+            )}
           </>
         )}
         {pagina === 'bairros' && (
@@ -188,7 +212,10 @@ export function CadastroForm({ pagina, registro, usuario, fechar, pronto }) {
               min="0"
               valor={bai?.vlr_ganho_ent ?? '7.00'}
             />
-            <p className="aviso">Com retorno, a taxa e o ganho são dobrados automaticamente.</p>
+            <p className="aviso">
+              Com retorno, a taxa e o ganho são dobrados automaticamente. O ganho do motoboy só vale
+              para entregadores sem porcentagem de comissão no cadastro.
+            </p>
             <div className="aviso">
               As novas tarifas valem para os próximos pedidos. Valores de pedidos existentes são
               preservados.

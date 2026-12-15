@@ -1,7 +1,7 @@
 import { hash } from 'bcryptjs';
 import { z } from 'zod';
 import { banco, transacao } from '../base/banco.js';
-import { Falha } from '../base/regras.js';
+import { Falha, percentual } from '../base/regras.js';
 import { ator, exigirOperador, exigir } from '../base/permissoes.js';
 
 const id = z.string().uuid();
@@ -31,6 +31,7 @@ export function registrarEmpresas(aplicacao, { io }) {
       cid_emp: z.string().min(2),
       uf_emp: z.string().length(2),
       tel_emp: z.string().regex(/^\+?\d{10,15}$/),
+      pct_com: percentual.optional(),
     })
     .strict();
   aplicacao.post('/empresas', async (requisicao, resposta) => {
@@ -75,6 +76,8 @@ export function registrarEmpresas(aplicacao, { io }) {
         st_atv: z.boolean().optional(),
       })
       .parse(requisicao.body);
+    if (dados.pct_com !== undefined && ator(resposta).tp_usr !== 'ADMINISTRADOR')
+      throw new Falha(403, 'Somente o administrador altera a comissão');
     resposta.json(
       await banco.emp_empresas.update({
         where: {
@@ -172,6 +175,7 @@ export function registrarEmpresas(aplicacao, { io }) {
         cid_emp: z.string().min(2),
         uf_emp: z.string().length(2),
         tel_emp: z.string().regex(/^\+?\d{10,15}$/),
+        pct_com: percentual.optional(),
       })
       .strict()
       .parse(requisicao.body);

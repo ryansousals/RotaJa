@@ -26,13 +26,21 @@ Com Retorno? inicia desligado. Ao ligar, taxa e ganho são multiplicados por doi
 
 ## Taxas por loja e cobrança
 
-Em **Empresas → Taxas por bairro**, o administrador escolhe o bairro e salva a taxa de entrega exclusiva da loja; com retorno, o sistema dobra essa taxa. Todos os bairros ativos continuam disponíveis para todas as lojas. Sem personalização, vale a taxa padrão do bairro. Alterar o padrão afeta somente próximas chamadas de lojas sem personalização; alterar uma tarifa da loja não modifica pedidos existentes. Os ganhos do entregador continuam definidos no cadastro do bairro.
+Em **Empresas → Taxas por bairro**, o administrador escolhe o bairro e salva a taxa de entrega exclusiva da loja; com retorno, o sistema dobra essa taxa. Todos os bairros ativos continuam disponíveis para todas as lojas. Sem personalização, vale a taxa padrão do bairro. Alterar o padrão afeta somente próximas chamadas de lojas sem personalização; alterar uma tarifa da loja não modifica pedidos existentes. O ganho do entregador segue a comissão do cadastro dele (veja abaixo).
+
+## Comissão por porcentagem
+
+No cadastro da empresa e do entregador há o campo **Comissão da central (%)**. Depois de cadastrado, somente o administrador altera a porcentagem.
+
+- **Entregador:** repasse = taxa de entrega − porcentagem. Exemplo: taxa R$ 10 e comissão 20% resultam em R$ 8. O valor é gravado quando a entrega é atribuída. Entregador sem porcentagem (cadastros antigos) continua com o ganho definido no bairro.
+- **Empresa:** repasse = dinheiro recebido − taxas de entrega − porcentagem sobre o dinheiro recebido. Exemplo: R$ 100 recebidos, taxa R$ 10 e comissão 10% resultam em R$ 80. O valor é gravado na conclusão. Cadastros antigos começam com 0%.
+- Mudar a porcentagem vale para as próximas entregas e não altera as já calculadas.
 
 Na abertura, somente a loja autenticada pode criar o pedido. **Pago** mostra a taxa, sem campo de valor. **A receber** solicita forma de pagamento e o total a recolher, incluindo a taxa; a taxa aparece separada para conferência. Exemplo: total R$ 100 e taxa R$ 7 resultam em cobrança de R$ 100 e produto calculado de R$ 93. A forma prevista é confirmada pelo entregador na conclusão.
 
 A_RECEBER recebe o total a recolher, já incluindo a taxa (sem somá-la novamente), e a forma de pagamento prevista. PAGO não solicita valor de produtos ou cobrança: mostra somente a taxa. O ganho do entregador é configurável separadamente; nos novos bairros oficiais, começa igual à taxa base. Na conclusão, a forma de recebimento distingue dinheiro em custódia de pagamento direto à loja.
 
-**Caixa = dinheiro recebido − ganhos de frete.** R$ 1.000 − R$ 70 = R$ 930 para o ADM. Saldo negativo indica crédito do entregador. Repasse à loja desconta os fretes do período e considera dinheiro recebido pela central. Quitação é conferência contábil, sem transferência bancária.
+**Caixa = dinheiro recebido − ganhos de frete.** R$ 1.000 − R$ 70 = R$ 930 para o ADM. Saldo negativo indica crédito do entregador. Repasse à loja desconta os fretes e a comissão do período e considera dinheiro recebido pela central. Quitação é conferência contábil, sem transferência bancária.
 
 ## Portal das empresas
 
@@ -55,9 +63,9 @@ No menu **Relatórios**, escolha chamadas, repasse de empresas ou repasse de ent
 **Fazer Repasse** consulta entregas ainda não quitadas; **Não Fazer Repasse** consulta as já quitadas. Esses filtros não executam pagamentos. A quitação continua sendo uma conferência manual com referência do comprovante no Financeiro/Caixa.
 
 - O RotaJá registra chamadas, com um número único compartilhado entre pedido e chamada. Não há catálogo de pedidos separado.
-- Comissão de chamadas = taxa comercial registrada − ganho fixo registrado do entregador. O percentual exibido é a proporção efetiva dessa diferença sobre as taxas do período. Não é aplicada a comissão de 12% do sistema de referência.
-- Comissão de cobrança e taxa de serviço são zero: esses encargos não são cobrados atualmente. Vales e chamadas devolvidas não têm lançamento no modelo atual e aparecem como **— (não disponível)**, não como movimentações inventadas. Retorno contratado não equivale a devolução.
-- Saldo da empresa = dinheiro recebido em custódia − taxas de entrega. PIX, cartão e pagamento online vão diretamente para a loja. Nunca somar esses valores novamente ao repasse.
+- Comissão de chamadas = taxa comercial registrada − ganho registrado do entregador. O percentual exibido é a proporção efetiva dessa diferença sobre as taxas do período.
+- Taxa de serviço é zero: não é cobrada atualmente. Vales e chamadas devolvidas não têm lançamento no modelo atual e aparecem como **— (não disponível)**, não como movimentações inventadas. Retorno contratado não equivale a devolução.
+- Saldo da empresa = dinheiro recebido em custódia − taxas de entrega − comissão da empresa. PIX, cartão e pagamento online vão diretamente para a loja. Nunca somar esses valores novamente ao repasse.
 - Relatórios de chamadas filtram a data de criação; repasses usam a conclusão. Pedidos não concluídos não produzem saldo financeiro.
 
 ## Caixa diário

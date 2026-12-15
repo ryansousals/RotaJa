@@ -1,6 +1,6 @@
 import { st_pedido } from '@prisma/client';
 import { z } from 'zod';
-import { Falha, operador, proximos } from '../base/regras.js';
+import { comissao, Falha, operador, proximos } from '../base/regras.js';
 import { transacao } from '../base/banco.js';
 export async function mudarStatus(ator, entrada) {
   const d = z
@@ -18,6 +18,7 @@ export async function mudarStatus(ator, entrada) {
       },
       include: {
         entregador: true,
+        empresa: true,
       },
     });
     if (
@@ -34,6 +35,7 @@ export async function mudarStatus(ator, entrada) {
     d.tp_rec ??= p.st_pag === 'A_RECEBER' ? (p.tp_pag_prev ?? undefined) : undefined;
     if (concluido && p.st_pag === 'A_RECEBER' && !d.tp_rec)
       throw new Falha(422, 'Informe a forma de recebimento');
+    const dinheiro = d.tp_rec === 'DINHEIRO' && p.st_pag === 'A_RECEBER' ? p.vlr_cobrar : 0;
     const alterado = await tx.ped_pedidos.updateMany({
       where: {
         id_ped: p.id_ped,
@@ -48,7 +50,8 @@ export async function mudarStatus(ator, entrada) {
           ? {
               dt_conc: new Date(),
               tp_rec: d.tp_rec,
-              vlr_rec_din: d.tp_rec === 'DINHEIRO' && p.st_pag === 'A_RECEBER' ? p.vlr_cobrar : 0,
+              vlr_rec_din: dinheiro,
+              vlr_com_emp: comissao(dinheiro, p.empresa?.pct_com ?? 0),
               vlr_rec_loja:
                 d.tp_rec && d.tp_rec !== 'DINHEIRO' && p.st_pag === 'A_RECEBER' ? p.vlr_cobrar : 0,
             }

@@ -92,6 +92,7 @@ model emp_empresas {
   cid_emp  String
   uf_emp   String               @banco.Char(2)
   tel_emp  String
+  pct_com  Decimal              @default(0) @banco.Decimal(5, 2)
   st_atv   Boolean              @default(true)
   usuario  usr_usuarios         @relation(fields: [id_usr], references: [id_usr])
   pedidos  ped_pedidos[]
@@ -107,6 +108,7 @@ model ent_entregadores {
   doc_cpf  String                @unique @banco.Char(11)
   pla_moto String                @banco.VarChar(8)
   tel_ent  String
+  pct_com  Decimal?              @banco.Decimal(5, 2)
   st_atv   Boolean               @default(true)
   usuario  usr_usuarios          @relation(fields: [id_usr], references: [id_usr])
   pedidos  ped_pedidos[]
@@ -161,6 +163,7 @@ model ped_pedidos {
   vlr_cobrar    Decimal                 @banco.Decimal(12, 2)
   vlr_rec_din   Decimal                 @default(0) @banco.Decimal(12, 2)
   vlr_rec_loja  Decimal                 @default(0) @banco.Decimal(12, 2)
+  vlr_com_emp   Decimal                 @default(0) @banco.Decimal(12, 2)
   tp_rec        tp_recebimento?
   tp_pag_prev   tp_recebimento?
   versao        Int                     @default(0)

@@ -2,7 +2,7 @@ import { ConfirmarExclusao } from './modais/ConfirmarExclusao.jsx';
 import { useEffect, useState } from 'react';
 import { Pencil, Plus, Search, ToggleLeft, ToggleRight, Trash2 } from 'lucide-react';
 import { api } from '../../servicos/cliente-api.js';
-import { reais } from '../../utilitarios/formatacao.js';
+import { porcentagem, reais } from '../../utilitarios/formatacao.js';
 import { Vazio } from '../../componentes/Vazio.jsx';
 import { CadastroForm } from './formularios/FormularioCadastro.jsx';
 import { TarifasEmpresa } from './formularios/TarifasEmpresa.jsx';
@@ -110,9 +110,17 @@ export function Cadastros({ pagina, usuario, avisar, atualizar, revisao }) {
             <thead>
               <tr>
                 {(pagina === 'empresas'
-                  ? ['Empresa', 'CPF / CNPJ', 'Endereço', 'Contato', 'Situação', 'Ações']
+                  ? [
+                      'Empresa',
+                      'CPF / CNPJ',
+                      'Endereço',
+                      'Contato',
+                      'Comissão',
+                      'Situação',
+                      'Ações',
+                    ]
                   : pagina === 'entregadores'
-                    ? ['Entregador', 'Placa', 'Telefone', 'Situação', 'Ações']
+                    ? ['Entregador', 'Placa', 'Telefone', 'Comissão', 'Situação', 'Ações']
                     : pagina === 'bairros'
                       ? [
                           'Bairro',
@@ -161,6 +169,7 @@ export function Cadastros({ pagina, usuario, avisar, atualizar, revisao }) {
                           </small>
                         </td>
                         <td>{r.tel_emp}</td>
+                        <td>{porcentagem(r.pct_com)}</td>
                       </>
                     ) : pagina === 'entregadores' ? (
                       <>
@@ -172,6 +181,9 @@ export function Cadastros({ pagina, usuario, avisar, atualizar, revisao }) {
                           <span className="placa">{r.pla_moto}</span>
                         </td>
                         <td>{r.tel_ent}</td>
+                        <td>
+                          {r.pct_com === null ? 'Ganho do bairro' : `${porcentagem(r.pct_com)}`}
+                        </td>
                       </>
                     ) : pagina === 'bairros' ? (
                       <>

@@ -1,3 +1,4 @@
+import { porcentagem } from '../../utilitarios/formatacao.js';
 export function MinhaEmpresa({ usuario }) {
   const e = usuario.empresa;
   return (
@@ -19,6 +20,7 @@ export function MinhaEmpresa({ usuario }) {
             ],
             ['Bairro / cidade', e ? `${e.bai_emp} · ${e.cid_emp} / ${e.uf_emp}` : '—'],
             ['Contato', e?.tel_emp],
+            ['Comissão da central', e && porcentagem(e.pct_com)],
             ['Responsável', usuario.nom_usr],
             ['E-mail de acesso', usuario.eml_usr],
           ].map(([t, v]) => (

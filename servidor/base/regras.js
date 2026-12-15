@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { z } from 'zod';
 export class Falha extends Error {
   codigo;
   constructor(codigo, mensagem) {
@@ -7,6 +8,11 @@ export class Falha extends Error {
   }
 }
 export const operador = (tipo) => ['ADMINISTRADOR', 'OPERADOR'].includes(tipo);
+export const percentual = z
+  .string()
+  .regex(/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/, 'Informe uma porcentagem entre 0 e 100');
+export const comissao = (valor, pct) =>
+  new Prisma.Decimal(valor).times(pct).div(100).toDecimalPlaces(2);
 export const proximos = {
   PRONTO: ['ATRIBUIDO', 'CANCELADO'],
   ATRIBUIDO: ['ACEITO', 'CANCELADO'],

@@ -195,9 +195,9 @@ export function registrarFinanceiro(aplicacao) {
         });
         if (pedidos.some((p) => p.id_rep))
           throw new Falha(409, 'Período sobrepõe repasse já gerado');
-        // Convenção: o ADM retém o frete. PIX/CARTAO pagos direto à loja já estão liquidados.
+        // Convenção: o ADM retém o frete e a comissão da empresa. PIX/CARTAO pagos direto à loja já estão liquidados.
         const valor = pedidos.reduce(
-          (s, p) => s.plus(p.vlr_rec_din).minus(p.vlr_tx),
+          (s, p) => s.plus(p.vlr_rec_din).minus(p.vlr_tx).minus(p.vlr_com_emp),
           new Prisma.Decimal(0),
         );
         const repasse = await tx.rep_repasses_lojas.create({

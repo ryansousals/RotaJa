@@ -6,6 +6,7 @@ export function Campo({
   obrigatorio = true,
   dica,
   min,
+  max,
   padrao,
   passo,
 }) {
@@ -22,6 +23,7 @@ export function Campo({
         required={obrigatorio}
         placeholder={dica}
         min={min}
+        max={max}
         step={passo}
         pattern={padrao}
       />

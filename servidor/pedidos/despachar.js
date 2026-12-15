@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Falha, operador } from '../base/regras.js';
+import { comissao, Falha, operador } from '../base/regras.js';
 import { transacao } from '../base/banco.js';
 export async function despachar(ator, entrada) {
   if (!operador(ator.tp_usr)) throw new Falha(403, 'Acesso restrito à operação');
@@ -14,6 +14,10 @@ export async function despachar(ator, entrada) {
     const p = await tx.ped_pedidos.findUniqueOrThrow({
       where: {
         id_ped: d.id_ped,
+      },
+      include: {
+        bairro: true,
+        entregador: true,
       },
     });
     const ent = await tx.ent_entregadores.findUnique({
@@ -40,6 +44,13 @@ export async function despachar(ator, entrada) {
       throw new Falha(409, 'Abra o caixa do entregador antes de atribuir entregas');
     if (!['PRONTO', 'ATRIBUIDO'].includes(p.st_ped))
       throw new Falha(409, 'Pedido já aceito ou encerrado');
+    // Com comissão no cadastro, o entregador recebe a taxa menos a porcentagem; sem ela, o ganho do bairro.
+    let ganho = p.vlr_ganho_ent;
+    if (p.id_ent !== d.id_ent) {
+      if (ent.pct_com !== null) ganho = p.vlr_tx.minus(comissao(p.vlr_tx, ent.pct_com));
+      else if (p.entregador && p.entregador.pct_com !== null)
+        ganho = p.bairro.vlr_ganho_ent.times(p.st_ret ? 2 : 1);
+    }
     const alterado = await tx.ped_pedidos.updateMany({
       where: {
         id_ped: d.id_ped,
@@ -48,6 +59,7 @@ export async function despachar(ator, entrada) {
       data: {
         id_ent: d.id_ent,
         st_ped: 'ATRIBUIDO',
+        vlr_ganho_ent: ganho,
         versao: {
           increment: 1,
         },

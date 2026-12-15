@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { banco, transacao } from '../base/banco.js';
-import { Falha, operador } from '../base/regras.js';
+import { comissao, Falha, operador } from '../base/regras.js';
 import { ator, exigirOperador } from '../base/permissoes.js';
 import { criarPedido } from './criar.js';
 import { mudarStatus } from './status.js';
@@ -238,6 +238,19 @@ export function registrarPedidos(aplicacao, { redis, publicar }) {
       const taxa = new Prisma.Decimal(d.vlr_tx ?? antes.vlr_tx);
       if (antes.st_pag === 'A_RECEBER' && vlr_cobrar.lessThan(taxa))
         throw new Falha(422, 'O total deve incluir a taxa');
+      // Taxa nova sem ganho novo: refaz o ganho pela comissão do entregador.
+      if (
+        antes.id_ent &&
+        !taxa.equals(antes.vlr_tx) &&
+        antes.vlr_ganho_ent.equals(d.vlr_ganho_ent ?? antes.vlr_ganho_ent)
+      ) {
+        const { pct_com } = await tx.ent_entregadores.findUniqueOrThrow({
+          where: {
+            id_ent: antes.id_ent,
+          },
+        });
+        if (pct_com !== null) campos.vlr_ganho_ent = taxa.minus(comissao(taxa, pct_com));
+      }
       const vlr_prod = antes.st_pag === 'A_RECEBER' ? vlr_cobrar.minus(taxa) : antes.vlr_prod;
       const r = await tx.ped_pedidos.updateMany({
         where: {

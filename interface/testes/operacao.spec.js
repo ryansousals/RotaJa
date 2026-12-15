@@ -43,6 +43,7 @@ test('operação, cliente e entregador completam um pedido real pelo frontend', 
   await page.getByLabel('Bairro da loja').fill('Centro');
   await page.getByRole('dialog').getByLabel('Cidade', { exact: false }).fill('Floriano');
   await page.getByLabel('UF', { exact: false }).fill('PI');
+  await page.getByLabel('Comissão da central (%)').fill('0');
   await page.getByRole('button', { name: 'Salvar cadastro' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText('Loja Web ' + sufixo, { exact: true })).toBeVisible();
@@ -54,6 +55,7 @@ test('operação, cliente e entregador completam um pedido real pelo frontend', 
   await page.getByLabel('CPF (somente números)').fill(documento(11));
   await page.getByLabel('Placa da moto').fill('WEB1A23');
   await page.getByLabel('Telefone com DDD').fill('5589999999001');
+  await page.getByLabel('Comissão da central (%)').fill('22.22');
   await page.getByRole('button', { name: 'Salvar cadastro' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('link', { name: 'Caixa diário', exact: true }).click();

@@ -46,6 +46,7 @@ export function PortalEmpresa({ usuario, revisao }) {
       ['Chamadas no período', resumo.chamadas_periodo],
       ['Entregas concluídas no período', resumo.concluidas_periodo],
       ['Taxas de entregas concluídas', resumo.taxas_periodo],
+      ['Comissão da central', resumo.comissao_periodo],
       ['Dinheiro recolhido', resumo.dinheiro_periodo],
       ['PIX e cartão recebidos direto na loja', resumo.direto_loja_periodo],
       ['Repasses recebidos no período', resumo.recebido_periodo],
@@ -93,8 +94,8 @@ export function PortalEmpresa({ usuario, revisao }) {
             {resumo ? reais(resumo.a_receber) : '—'}
           </strong>
           <p>
-            Dinheiro recolhido nas entregas concluídas, descontadas as taxas e os acertos já
-            quitados.
+            Dinheiro recolhido nas entregas concluídas, descontadas as taxas, a comissão da central
+            e os acertos já quitados.
           </p>
         </div>
         <div className="portal-saldo-detalhes">
@@ -188,6 +189,8 @@ export function PortalEmpresa({ usuario, revisao }) {
             <dd>{resumo?.concluidas_periodo ?? '—'}</dd>
             <dt>Dinheiro recolhido pelo entregador</dt>
             <dd>{resumo ? reais(resumo.dinheiro_periodo) : '—'}</dd>
+            <dt>Comissão da central</dt>
+            <dd>{resumo ? reais(resumo.comissao_periodo) : '—'}</dd>
             <dt>PIX e cartão direto para a loja</dt>
             <dd>{resumo ? reais(resumo.direto_loja_periodo) : '—'}</dd>
             <dt>Chamadas ativas agora (todos os dias)</dt>

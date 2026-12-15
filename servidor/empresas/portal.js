@@ -55,6 +55,7 @@ export function registrarPortal(aplicacao) {
             vlr_tx: true,
             vlr_rec_din: true,
             vlr_rec_loja: true,
+            vlr_com_emp: true,
           },
         });
         const semFechamento = await tx.ped_pedidos.aggregate({
@@ -66,6 +67,7 @@ export function registrarPortal(aplicacao) {
           _sum: {
             vlr_rec_din: true,
             vlr_tx: true,
+            vlr_com_emp: true,
           },
         });
         const pendentes = await tx.rep_repasses_lojas.aggregate({
@@ -125,9 +127,9 @@ export function registrarPortal(aplicacao) {
           },
         });
         const valor = (v) => v ?? new Prisma.Decimal(0);
-        const aberto = valor(semFechamento._sum.vlr_rec_din).minus(
-          valor(semFechamento._sum.vlr_tx),
-        );
+        const aberto = valor(semFechamento._sum.vlr_rec_din)
+          .minus(valor(semFechamento._sum.vlr_tx))
+          .minus(valor(semFechamento._sum.vlr_com_emp));
         const emFechamento = valor(pendentes._sum.vlr_rep);
         const saldo = aberto.plus(emFechamento);
         return {
@@ -140,6 +142,7 @@ export function registrarPortal(aplicacao) {
           estados: Object.fromEntries(grupos.map((g) => [g.st_ped, g._count])),
           concluidas_periodo: concluidos._count,
           taxas_periodo: valor(concluidos._sum.vlr_tx),
+          comissao_periodo: valor(concluidos._sum.vlr_com_emp),
           dinheiro_periodo: valor(concluidos._sum.vlr_rec_din),
           direto_loja_periodo: valor(concluidos._sum.vlr_rec_loja),
           recebido_periodo: valor(recebidos._sum.vlr_rep),

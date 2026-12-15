@@ -8,3 +8,4 @@ export const data = (v) =>
     dateStyle: 'short',
     timeStyle: 'short',
   });
+export const porcentagem = (v) => Number(v ?? 0).toLocaleString('pt-BR') + '%';
