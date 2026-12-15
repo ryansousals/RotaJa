@@ -5,6 +5,7 @@ React + Vite na interface; Express, Prisma (PostgreSQL), Redis e Socket.IO no se
 
 - Regras de negócio (fluxo, taxas, caixa, relatórios): [REGRAS.md](REGRAS.md)
 - Publicação no Render + Neon: [PUBLICACAO.md](PUBLICACAO.md)
+- Limpar o banco local e deixar 3 acessos: [LIMPEZA.md](LIMPEZA.md)
 
 ## Rodar localmente
 
