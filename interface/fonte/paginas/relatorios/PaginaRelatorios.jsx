@@ -224,7 +224,6 @@ export function Relatorios({ usuario }) {
                 <h2>Repasses</h2>
                 <p>Vales: —</p>
                 <p>Repasse chamadas: {reais(dados.resumo.ganho)}</p>
-                <p>Repasse pedidos: R$ 0,00</p>
                 <strong>Total: {reais(dados.resumo.ganho)}</strong>
               </article>
             </div>
