@@ -97,3 +97,7 @@ Fech. Geral mostra a movimentação do dia e os totais por forma de pagamento. O
 ## Catálogo de bairros
 
 O populador prisma/popular.js aplica o catálogo de 59 bairros da operação Floriano/PI uma única vez, controlado por cfg_cargas. Em bairros existentes, atualiza a taxa base informada, preservando ganhos já definidos, tarifas específicas de lojas e pedidos. Não restaura bairros excluídos. Bairros novos têm ganho igual à taxa; Princesa do Sul e Vila Leal ficam sob consulta, sem aceitar chamados até definição administrativa da taxa e do ganho. O nome Barão - Nossa Senhora da Guia pertence ao grupo de R$ 9,00 conforme a lista enviada. Reiniciar ou executar novamente npm run db:popular não sobrescreve alterações posteriores.
+
+## Mapa da central
+
+Na tela Entregas, a central vê os entregadores em corrida em um mapa pequeno, que pode ser expandido. O ponto aparece enquanto o entregador compartilha a localização na corrida e some 2 minutos após a última posição. Empresas e entregadores não veem esse mapa. As imagens vêm do OpenStreetMap, gratuito e sem garantia de disponibilidade; se o uso crescer muito, troque por um serviço contratado em `MapaEntregadores.jsx` e na política de segurança (`nginx.conf` e `hospedagem.js`).

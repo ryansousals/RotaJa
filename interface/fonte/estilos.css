@@ -1,19 +1,23 @@
-/* RotaJá: tema claro e minimalista. Uma cor de destaque, superfícies brancas, bordas finas. */
+/* RotaJá: tema escuro e minimalista. Uma cor de destaque, bordas finas. A impressão sai clara. */
 
 :root {
-  --fundo: #f6f7f9;
-  --superficie: #ffffff;
-  --borda: #e4e7ec;
-  --texto: #1d2939;
-  --suave: #667085;
-  --destaque: #2563eb;
-  --destaque-fundo: #eff4ff;
-  --verde: #067647;
-  --verde-fundo: #ecfdf3;
-  --vermelho: #b42318;
-  --vermelho-fundo: #fef3f2;
-  --ambar: #b54708;
-  --ambar-fundo: #fffaeb;
+  --fundo: #0f1419;
+  --superficie: #171e26;
+  --realce: #1d2630;
+  --borda: #2a3541;
+  --neutro: #475665;
+  --texto: #f1f5f9;
+  --suave: #9aa8b7;
+  --destaque: #4d9fff;
+  --destaque-forte: #76b5ff;
+  --destaque-fundo: #1b2c40;
+  --sobre-destaque: #07121f;
+  --verde: #5fd69a;
+  --verde-fundo: #12301f;
+  --vermelho: #ff857b;
+  --vermelho-fundo: #3a1a1a;
+  --ambar: #fbbf4d;
+  --ambar-fundo: #33270f;
   --raio: 8px;
   font:
     14px/1.5 'Segoe UI',
@@ -22,7 +26,7 @@
     sans-serif;
   color: var(--texto);
   background: var(--fundo);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 /* ---------- Base ---------- */
@@ -173,10 +177,10 @@ input[type='number']::-webkit-inner-spin-button {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #d0d5dd;
+  background: var(--neutro);
 }
 .status.online {
-  background: #17b26a;
+  background: var(--verde);
 }
 
 .principal {
@@ -381,10 +385,11 @@ input[type='number']::-webkit-inner-spin-button {
 .btn.primario {
   background: var(--destaque);
   border-color: var(--destaque);
-  color: #fff;
+  color: var(--sobre-destaque);
+  font-weight: 600;
 }
 .btn.primario:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--destaque-forte);
 }
 .btn.perigo {
   color: var(--vermelho);
@@ -427,7 +432,7 @@ input[type='number']::-webkit-inner-spin-button {
   width: 36px;
   height: 20px;
   border-radius: 999px;
-  background: #d0d5dd;
+  background: var(--neutro);
   transition: background 0.15s;
 }
 .usuario-switch span {
@@ -560,10 +565,10 @@ th {
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
-  background: #fafbfc;
+  background: var(--realce);
 }
 tbody tr:hover {
-  background: #fafbfc;
+  background: var(--realce);
 }
 tr:last-child td {
   border-bottom: 0;
@@ -617,7 +622,7 @@ td:last-child {
   background: var(--superficie);
 }
 .despacho.sem-entregador {
-  border-color: #fedf89;
+  border-color: var(--ambar);
   background: var(--ambar-fundo);
 }
 
@@ -741,12 +746,14 @@ td:last-child {
   max-width: min(420px, calc(100vw - 32px));
   padding: 12px 14px;
   border-radius: var(--raio);
-  background: var(--texto);
-  color: #fff;
-  box-shadow: 0 8px 24px rgb(16 24 40 / 0.18);
+  border: 1px solid var(--neutro);
+  background: var(--realce);
+  color: var(--texto);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
 }
 .toast.erro {
-  background: var(--vermelho);
+  border-color: var(--vermelho);
+  background: var(--vermelho-fundo);
 }
 .toast button {
   color: inherit;
@@ -839,13 +846,13 @@ form > .aviso {
   border: 0;
   border-radius: 12px;
   color: var(--texto);
-  box-shadow: 0 20px 48px rgb(16 24 40 / 0.2);
+  box-shadow: 0 20px 48px rgb(0 0 0 / 0.5);
 }
 .modal-largo {
   width: min(920px, calc(100vw - 32px));
 }
 .modal::backdrop {
-  background: rgb(16 24 40 / 0.4);
+  background: rgb(0 0 0 / 0.6);
 }
 .modal-cab {
   position: sticky;
@@ -968,6 +975,75 @@ form > .aviso {
   height: 260px;
   border: 1px solid var(--borda);
   border-radius: var(--raio);
+}
+
+/* Mapa da central: pequeno por padrão, cresce ao expandir. */
+.mapa-entregadores {
+  overflow: hidden;
+}
+.mapa-area {
+  position: relative;
+  height: 200px;
+  isolation: isolate;
+}
+.expandido .mapa-area {
+  height: 65vh;
+}
+.mapa-area > div {
+  height: 100%;
+  background: var(--realce);
+}
+.mapa-area .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85) saturate(0.35);
+}
+.mapa-area > p {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  z-index: 500;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 6px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--suave);
+}
+.mapa-area .leaflet-container {
+  font: inherit;
+}
+.mapa-area .leaflet-bar a,
+.mapa-area .leaflet-container .leaflet-control-attribution {
+  border-color: var(--borda);
+  background: var(--superficie);
+  color: var(--suave);
+}
+.mapa-area .leaflet-control-attribution a {
+  color: var(--destaque);
+}
+.marcador div {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  transform: translate(-50%, -9px);
+}
+.marcador i {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--fundo);
+  border-radius: 50%;
+  background: var(--verde);
+}
+.marcador span {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--fundo);
+  color: var(--texto);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .historico {
@@ -1232,7 +1308,7 @@ form > .aviso {
   border-color: var(--destaque);
 }
 .conferencia-forma.pix h3 {
-  border-color: #0e9384;
+  border-color: #2dd4bf;
 }
 .conferencia-forma.online h3 {
   border-color: var(--ambar);
@@ -1307,17 +1383,16 @@ form > .aviso {
   margin: 0 14px;
   padding: 7px 12px;
   border-radius: 6px;
-  color: #ffffff;
-  background: var(--texto);
+  background: var(--fundo);
 }
 .resumo-repasse > p strong {
   font-size: 16px;
 }
 .resumo-repasse .falta {
-  color: #ff7a70;
+  color: var(--vermelho);
 }
 .resumo-repasse .sobra {
-  color: #47cd89;
+  color: var(--verde);
 }
 .resumo-repasse > small {
   display: block;
@@ -1358,7 +1433,7 @@ form > .aviso {
 }
 .login-caixa .abas .ativa {
   background: var(--superficie);
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 .login-caixa .btn {
   height: 40px;
@@ -1379,7 +1454,7 @@ form > .aviso {
     position: fixed;
     inset: 0;
     z-index: 29;
-    background: rgb(16 24 40 / 0.4);
+    background: rgb(0 0 0 / 0.6);
   }
   .principal {
     margin-left: 0;
@@ -1444,6 +1519,24 @@ form > .aviso {
   @page {
     size: A3 landscape;
     margin: 10mm;
+  }
+  /* No papel, volta às cores claras para não gastar tinta. */
+  :root {
+    --fundo: #fff;
+    --superficie: #fff;
+    --realce: #f6f7f9;
+    --borda: #d0d5dd;
+    --texto: #1d2939;
+    --suave: #475467;
+    --destaque: #2563eb;
+    --verde: #067647;
+    --vermelho: #b42318;
+    --ambar: #b54708;
+    --destaque-fundo: #eff4ff;
+    --verde-fundo: #ecfdf3;
+    --vermelho-fundo: #fef3f2;
+    --ambar-fundo: #fffaeb;
+    color-scheme: light;
   }
   :root,
   .aplicacao,

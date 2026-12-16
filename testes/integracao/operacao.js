@@ -214,6 +214,24 @@ try {
       st_ped,
       ...(st_ped === 'CONCLUIDO' ? { tp_rec: 'DINHEIRO' } : {}),
     });
+    const noMapa = (await chamar('/gps', admin.token)).filter((p) => p.id_ped === pedido.id_ped);
+    if (st_ped === 'ACEITO') {
+      assert.equal(noMapa.length, 0, 'sem posição enviada, não aparece no mapa');
+      const dt = new Date().toISOString();
+      const envio = await fetch(api + '/gps', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${entregador.token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id_ped: pedido.id_ped, lat: -6.767, lng: -43.022, dt }),
+      });
+      assert.equal(envio.status, 204);
+    } else if (st_ped === 'EM_ENTREGA') {
+      assert.equal(noMapa[0].lat, -6.767);
+      assert.equal(noMapa[0].id_ent, ent.id_ent);
+      await assert.rejects(chamar('/gps', cliente.token), /403/);
+    } else assert.equal(noMapa.length, 0, 'corrida concluída sai do mapa');
   }
   const consultarPortal = (token = cliente.token) =>
     chamar(

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -23,6 +23,9 @@ import { DetalhePedido } from './modais/DetalhePedido.jsx';
 import { NovoPedido } from './formularios/NovaChamada.jsx';
 import { IconeConferencia } from './componentes/IconeConferencia.jsx';
 import { Metricas } from '../../componentes/Metricas.jsx';
+// Só a central usa o mapa; as outras telas não precisam baixar essa parte.
+const MapaEntregadores = lazy(() => import('./componentes/MapaEntregadores.jsx'));
+
 export function Pedidos({
   usuario,
   revisao,
@@ -141,6 +144,13 @@ export function Pedidos({
       },
     );
   }
+  async function abrirPedido(id_ped) {
+    try {
+      definirDetalhe(await api('/pedidos/' + id_ped));
+    } catch (e) {
+      avisar(e.message, true);
+    }
+  }
   return (
     <>
       <div className="pagina-titulo">
@@ -171,6 +181,11 @@ export function Pedidos({
           ['Concluídas', resumo.CONCLUIDO ?? 0],
         ]}
       />
+      {op && (
+        <Suspense fallback={null}>
+          <MapaEntregadores socket={socket} revisao={revisao} abrirPedido={abrirPedido} />
+        </Suspense>
+      )}
       <section className="cartao operacao">
         <div className="secao-cab">
           <div>

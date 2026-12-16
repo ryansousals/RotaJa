@@ -1,9 +1,32 @@
 import { z } from 'zod';
 import { banco } from '../base/banco.js';
 import { Falha } from '../base/regras.js';
-import { ator } from '../base/permissoes.js';
+import { ator, exigir } from '../base/permissoes.js';
+
+const emCorrida = ['ACEITO', 'EM_COLETA', 'NO_LOCAL', 'EM_ENTREGA', 'EM_RETORNO'];
 
 export function registrarRastreamento(aplicacao, { redis, io }) {
+  // Posição atual de todas as corridas em andamento, para o mapa da central.
+  aplicacao.get('/gps', async (_requisicao, resposta) => {
+    exigir(resposta);
+    const corridas = await banco.ped_pedidos.findMany({
+      where: { st_ped: { in: emCorrida }, id_ent: { not: null } },
+      select: {
+        id_ped: true,
+        num_ped: true,
+        id_ent: true,
+        entregador: { select: { usuario: { select: { nom_usr: true } } } },
+      },
+    });
+    const posicoes = corridas.length
+      ? await redis.mget(corridas.map((p) => `gps:${p.id_ped}`))
+      : [];
+    resposta.json(
+      corridas.flatMap(({ entregador, ...p }, i) =>
+        posicoes[i] ? [{ ...p, nome: entregador.usuario.nom_usr, ...JSON.parse(posicoes[i]) }] : [],
+      ),
+    );
+  });
   aplicacao.post('/gps', async (requisicao, resposta) => {
     const a = ator(resposta);
     if (a.tp_usr !== 'ENTREGADOR') throw new Falha(403, 'Apenas entregadores enviam GPS');
@@ -23,7 +46,7 @@ export function registrarRastreamento(aplicacao, { redis, io }) {
           id_usr: a.id_usr,
         },
         st_ped: {
-          in: ['ACEITO', 'EM_COLETA', 'NO_LOCAL', 'EM_ENTREGA', 'EM_RETORNO'],
+          in: emCorrida,
         },
       },
     });
