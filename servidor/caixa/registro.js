@@ -179,6 +179,7 @@ export function registrarCaixaRegistro(aplicacao) {
             },
             include: {
               ...incluir,
+              autor: { select: { nom_usr: true } },
               caixa: true,
             },
             orderBy: {

@@ -6,20 +6,22 @@ import { Falha, operador } from '../base/regras.js';
 import { periodoDia } from './movimentos.js';
 
 const id = z.string().uuid();
-const dados = z
-  .object({
-    id_ab: id,
-    vlr_val: z
-      .string()
-      .regex(/^\d{1,8}(\.\d{1,2})?$/)
-      .refine((v) => Number(v) > 0, 'Informe um valor maior que zero'),
-    obs_val: z.string().trim().max(200).default(''),
-  })
+const comuns = {
+  vlr_val: z
+    .string()
+    .regex(/^\d{1,8}(\.\d{1,2})?$/)
+    .refine((v) => Number(v) > 0, 'Informe um valor maior que zero'),
+  obs_val: z.string().trim().max(200).default(''),
+};
+const dados = z.object({ ...comuns, id_ab: id }).strict();
+const dadosAvulso = z
+  .object({ ...comuns, id_ent: id, tp_val: z.enum(['VALE', 'CREDITO']), dia: z.string() })
   .strict();
 const filtros = z.object({
   id_ab: id.optional(),
   id_ent: id.optional(),
-  dia: z.string().optional(),
+  inicio: z.string().optional(),
+  fim: z.string().optional(),
   pendentes: z.literal('true').optional(),
 });
 const nome = { select: { nom_usr: true } };
@@ -56,13 +58,15 @@ export function registrarVales(aplicacao) {
     const a = resposta.locals.ator;
     if (!operador(a.tp_usr) && a.tp_usr !== 'ENTREGADOR') throw new Falha(403, 'Acesso restrito');
     const f = filtros.parse(requisicao.query);
-    const dia = f.dia && periodoDia(f.dia);
     const vales = await banco.vales.findMany({
       where: {
         id_ab: f.id_ab,
         id_ent: f.id_ent,
         ...(operador(a.tp_usr) ? {} : { entregador: { id_usr: a.id_usr } }),
-        ...(dia ? { dt_val: { gte: dia.inicio, lt: dia.fim } } : {}),
+        dt_val: {
+          gte: f.inicio && periodoDia(f.inicio).inicio,
+          lt: f.fim && periodoDia(f.fim).fim,
+        },
         ...(f.pendentes ? { dt_bx: null } : {}),
       },
       include: { entregador: { select: { usuario: nome } }, autor: nome, baixador: nome },
@@ -80,6 +84,20 @@ export function registrarVales(aplicacao) {
       return tx.vales.create({ data: { ...d, id_ent: ab.id_ent, id_usr: a.id_usr } });
     });
     resposta.status(201).json(vale);
+  });
+  // Avulso: não passa pelo caixa; entra no repasse a partir da data escolhida.
+  aplicacao.post('/vales/avulso', async (requisicao, resposta) => {
+    const a = exigir(resposta);
+    const { dia, ...d } = dadosAvulso.parse(requisicao.body);
+    const { inicio, fim } = periodoDia(dia),
+      agora = new Date(),
+      hoje = agora >= inicio && agora < fim;
+    await banco.ent_entregadores.findUniqueOrThrow({ where: { id_ent: d.id_ent } });
+    resposta.status(201).json(
+      await banco.vales.create({
+        data: { ...d, dt_val: hoje ? agora : inicio, id_usr: a.id_usr },
+      }),
+    );
   });
   // Baixa (ou reabertura) de um ou vários vales, a qualquer momento.
   aplicacao.patch('/vales/baixa', async (requisicao, resposta) => {
@@ -108,7 +126,7 @@ export function registrarVales(aplicacao) {
         where: { id_val },
         include: { abertura: true },
       });
-      exigirAberto(vale.abertura);
+      if (vale.abertura) exigirAberto(vale.abertura);
       if (vale.dt_bx) throw new Falha(409, 'Vale com baixa: reabra antes de excluir');
       await tx.vales.delete({ where: { id_val } });
     });

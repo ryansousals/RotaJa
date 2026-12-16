@@ -840,6 +840,7 @@ form > .aviso {
 /* ---------- Modal ---------- */
 
 .modal {
+  background: var(--superficie);
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   padding: 0;
@@ -1262,11 +1263,52 @@ form > .aviso {
   gap: 16px;
   padding-bottom: 16px;
 }
-.registro-caixa > :not(.tabela-scroll) {
+.registro-caixa > :not(.tabela-scroll, .modal) {
   margin: 0 16px;
 }
 .registro-caixa > .abas {
+  flex-wrap: wrap;
   padding-top: 16px;
+  border-bottom: 1px solid var(--borda);
+}
+.registro-caixa > .abas button {
+  margin-bottom: -1px;
+  padding: 8px 10px;
+  font-size: 13px;
+  border: 1px solid transparent;
+  border-radius: 6px 6px 0 0;
+}
+.registro-caixa > .abas .ativa {
+  background: var(--superficie);
+  border-color: var(--borda) var(--borda) var(--superficie);
+}
+.registro-caixa > .periodo-bar {
+  justify-content: center;
+}
+.registro-caixa > .tabela-scroll th {
+  color: var(--texto);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.registro-caixa > .tabela-scroll tbody tr:nth-child(odd) {
+  background: var(--realce);
+}
+.lista-detalhes {
+  margin: 0;
+}
+.lista-detalhes > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--borda);
+}
+.lista-detalhes dt {
+  color: var(--suave);
+}
+.lista-detalhes dd {
+  margin: 0;
+  font-weight: 600;
 }
 
 .totais-caixa {

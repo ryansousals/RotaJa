@@ -338,14 +338,14 @@ enum tp_vale {
 model vales {
   id_val     String             @id @default(uuid()) @banco.Uuid
   id_ent     String             @banco.Uuid
-  id_ab      String             @banco.Uuid
+  id_ab      String?            @banco.Uuid
   id_usr     String             @banco.Uuid
   tp_val     tp_vale            @default(VALE)
   vlr_val    Decimal            @banco.Decimal(10, 2)
   obs_val    String             @default("") @banco.VarChar(200)
   dt_val     DateTime           @default(now()) @banco.Timestamptz(3)
   entregador ent_entregadores   @relation(fields: [id_ent], references: [id_ent])
-  abertura   ab_aberturas_caixa @relation(fields: [id_ab], references: [id_ab])
+  abertura   ab_aberturas_caixa? @relation(fields: [id_ab], references: [id_ab])
   dt_bx      DateTime?          @banco.Timestamptz(3)
   id_usr_bx  String?            @banco.Uuid
   autor      usr_usuarios       @relation("vale_autor", fields: [id_usr], references: [id_usr])

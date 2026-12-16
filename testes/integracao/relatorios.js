@@ -266,11 +266,17 @@ try {
   const lista = await call('/vales?id_ab=' + ab.id_ab, moto);
   assert.equal(lista.vales.length, 2);
   await call('/vales?id_ab=' + ab.id_ab, cliente, undefined, 403);
-  const doDia = await call('/vales?' + new URLSearchParams({ dia, id_ent: ent.id_ent }), admin);
+  const doDia = await call(
+    '/vales?' + new URLSearchParams({ inicio: dia, fim: dia, id_ent: ent.id_ent }),
+    admin,
+  );
   assert.equal(doDia.vales.length, 2);
   const comVales = await call(`/caixa-diario/${ab.id_ab}/previa`, admin);
   assert.equal(comVales.total_vales, '20.00');
   assert.equal(comVales.resumo.vlr_saldo_rep_adm, '110', '130 menos 20 de vales');
+  const abertura = { vlr_ab: ab.vlr_ab, num_bag: '30', num_maq: '16', obs_ab: '' };
+  await call('/caixa-registro/aberturas/' + ab.id_ab, moto, abertura, 403, 'PUT');
+  await call('/caixa-registro/aberturas/' + ab.id_ab, admin, abertura, 204, 'PUT');
   const body = {
     dt_fim: pre.dt_fim,
     informado: { dinheiro: '120', cartao: '260', vale: '20' },
@@ -290,6 +296,10 @@ try {
   assert.equal(cx.vlr_saldo_rep_adm, '110');
   assert.equal(cx.conferencia.vales.length, 2);
   await call('/vales', admin, vale('1'), 409);
+  await call('/caixa-registro/aberturas/' + ab.id_ab, admin, abertura, 409, 'PUT');
+  const historico = '/caixa-registro/aberturas?' + new URLSearchParams({ inicio: dia, fim: dia });
+  assert.equal((await call(historico, moto)).find((a) => a.id_ab === ab.id_ab).num_bag, '30');
+  await call(historico, cliente, undefined, 403);
   await call('/vales/' + lista.vales[0].id_val, admin, undefined, 409, 'DELETE');
   await call('/caixa-registro/movimentos', admin, movimento('TROCO_ENTRADA', '1'), 409);
   assert.equal((await call(`/caixa-diario/${ab.id_ab}/fechar`, moto, body)).id_cx, cx.id_cx);
@@ -357,6 +367,13 @@ try {
   const antes = Number((await repasse()).repasse);
   query.set('fim', new Date().toISOString());
   assert.equal(Number((await repasse()).repasse), antes + 1, 'crédito soma no repasse');
+  const avulso = { id_ent: ent.id_ent, tp_val: 'VALE', vlr_val: '4', obs_val: 'Avulso', dia };
+  await call('/vales/avulso', moto, avulso, 403);
+  const semCaixa = await call('/vales/avulso', admin, avulso, 201);
+  assert.equal(semCaixa.id_ab, null);
+  query.set('fim', new Date().toISOString());
+  assert.equal(Number((await repasse()).repasse), antes - 3, 'vale avulso desconta do repasse');
+  await call('/vales/' + semCaixa.id_val, admin, undefined, 204, 'DELETE');
   const novo = await call(
     '/pedidos',
     cliente,

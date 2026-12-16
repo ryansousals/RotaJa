@@ -1,8 +1,12 @@
 import { EncerrarCaixaGeral } from './modais/EncerrarCaixaGeral.jsx';
 import { DetalhesFechamento } from './modais/DetalhesFechamento.jsx';
 import { DetalhamentoParciais } from './modais/DetalhamentoParciais.jsx';
+import { DetalhesAbertura } from './modais/DetalhesAbertura.jsx';
+import { EditarAbertura } from './formularios/FormularioEdicaoAbertura.jsx';
+import { HistoricoAberturas } from './componentes/HistoricoAberturas.jsx';
+import { BotaoCSV } from './componentes/BotaoCSV.jsx';
 import { useEffect, useState } from 'react';
-import { Pencil, ChartPie, Calculator, Plus } from 'lucide-react';
+import { Pencil, ChartPie, Calculator, Eye, Plus } from 'lucide-react';
 import { api } from '../../servicos/cliente-api.js';
 import { data, reais } from '../../utilitarios/formatacao.js';
 import { eOperador } from '../../dominio/permissoes.js';
@@ -34,6 +38,8 @@ export function CaixaDiario({ usuario }) {
     [vale, definirVale] = useState(null),
     [visao, definirVisao] = useState(null),
     [detalhe, definirDetalhe] = useState(null),
+    [edicao, definirEdicao] = useState(null),
+    [abertura, definirAbertura] = useState(null),
     [geral, definirGeral] = useState(false);
   const atualizar = () => definirRev((x) => x + 1);
   useEffect(() => {
@@ -99,7 +105,6 @@ export function CaixaDiario({ usuario }) {
     ['aberturas', 'Abertura de Caixa'],
     ['pendentes', 'Fech. Pendentes'],
     ['concluidos', 'Fech. Concluídos'],
-    ['vales', 'Histórico de Vales'],
     ...(op
       ? [
           ['geral', 'Fech. Geral'],
@@ -107,7 +112,11 @@ export function CaixaDiario({ usuario }) {
           ['troco', 'Registro de Troco'],
         ]
       : []),
+    ['vales', 'Histórico de Vales'],
+    ['historico', 'Histórico de Abertura'],
   ];
+  // Estas abas têm período próprio e não usam a data do caixa.
+  const comPeriodo = ['vales', 'historico'].includes(aba);
   const caixas = dados.caixas.filter((c) =>
     aba === 'concluidos' ? c.st_cx === 'QUITADO' : c.st_cx !== 'QUITADO',
   );
@@ -117,10 +126,6 @@ export function CaixaDiario({ usuario }) {
         <div>
           <h1>Registro de Caixa</h1>
         </div>
-        <button className="btn primario" onClick={() => definirNovo(true)}>
-          <Plus size={16} />
-          Abrir caixa
-        </button>
       </div>
       <section className="cartao registro-caixa">
         <div className="abas" role="tablist" aria-label="Fluxos do caixa">
@@ -137,15 +142,23 @@ export function CaixaDiario({ usuario }) {
           ))}
         </div>
         <div className="periodo-bar">
-          <label>
-            Data do caixa
-            <input
-              aria-label="Data do caixa"
-              type="date"
-              value={dia}
-              onChange={(e) => definirDia(e.target.value)}
-            />
-          </label>
+          {aba === 'aberturas' && (
+            <button className="btn primario" onClick={() => definirNovo(true)}>
+              <Plus size={16} />
+              Abrir caixa
+            </button>
+          )}
+          {!comPeriodo && (
+            <label>
+              Data do caixa
+              <input
+                aria-label="Data do caixa"
+                type="date"
+                value={dia}
+                onChange={(e) => definirDia(e.target.value)}
+              />
+            </label>
+          )}
           {op && (
             <label>
               Entregador
@@ -166,6 +179,20 @@ export function CaixaDiario({ usuario }) {
           <button className="btn" disabled={carregando} onClick={atualizar}>
             Atualizar
           </button>
+          {aba === 'aberturas' && (
+            <BotaoCSV
+              nome={'aberturas-' + dia}
+              cabecalho={['Entregador', 'Valor', 'Bag', 'Maquininha', 'Situação', 'Aberto em']}
+              linhas={dados.aberturas.map((a) => [
+                a.entregador.usuario.nom_usr,
+                reais(a.vlr_ab),
+                a.num_bag,
+                a.num_maq,
+                a.id_cx ? 'Fechado' : 'Aberto',
+                data(a.dt_ab),
+              ])}
+            />
+          )}
         </div>
         {erro && (
           <p className="aviso erro" role="alert">
@@ -282,7 +309,7 @@ export function CaixaDiario({ usuario }) {
               <table>
                 <thead>
                   <tr>
-                    {['Entregador', 'Valor', 'Bag', 'Maquininha', 'Situação', 'Ações'].map((t) => (
+                    {['Entregador', 'Valor', 'Bag', 'Maquininha', 'Situação', 'Opções'].map((t) => (
                       <th key={t}>{t}</th>
                     ))}
                   </tr>
@@ -305,29 +332,49 @@ export function CaixaDiario({ usuario }) {
                           </span>
                         </td>
                         <td>
-                          {p ? (
-                            <button
-                              className="btn compacto"
-                              aria-label={`Fechar caixa de ${a.entregador.usuario.nom_usr}`}
-                              disabled={!p.disponivel || ocupado}
-                              title={p.disponivel ? undefined : p.motivo}
-                              onClick={() => void fechar(p)}
-                            >
-                              <Calculator size={16} />
-                              Fechar
-                            </button>
-                          ) : (
-                            a.caixa && (
+                          <div className="acoes">
+                            {op && p && (
                               <button
                                 className="btn compacto"
-                                onClick={() =>
-                                  definirDetalhe({ ...a.caixa, entregador: a.entregador })
-                                }
+                                title="Editar abertura"
+                                aria-label={`Editar abertura de ${a.entregador.usuario.nom_usr}`}
+                                onClick={() => definirEdicao(a)}
                               >
-                                Detalhes
+                                <Pencil size={16} />
                               </button>
-                            )
-                          )}
+                            )}
+                            <button
+                              className="btn compacto"
+                              title="Ver abertura"
+                              aria-label={`Ver abertura de ${a.entregador.usuario.nom_usr}`}
+                              onClick={() => definirAbertura(a)}
+                            >
+                              <Eye size={16} />
+                            </button>
+                            {p ? (
+                              <button
+                                className="btn compacto"
+                                aria-label={`Fechar caixa de ${a.entregador.usuario.nom_usr}`}
+                                disabled={!p.disponivel || ocupado}
+                                title={p.disponivel ? undefined : p.motivo}
+                                onClick={() => void fechar(p)}
+                              >
+                                <Calculator size={16} />
+                                Fechar
+                              </button>
+                            ) : (
+                              a.caixa && (
+                                <button
+                                  className="btn compacto"
+                                  onClick={() =>
+                                    definirDetalhe({ ...a.caixa, entregador: a.entregador })
+                                  }
+                                >
+                                  Detalhes
+                                </button>
+                              )
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -343,7 +390,12 @@ export function CaixaDiario({ usuario }) {
         {aba === 'concluidos' && !carregando && (
           <FechamentosConcluidos caixas={caixas} detalhe={definirDetalhe} />
         )}
-        {aba === 'vales' && dia && <HistoricoVales dia={dia} idEnt={idEnt} op={op} revisao={rev} />}
+        {aba === 'vales' && (
+          <HistoricoVales idEnt={idEnt} op={op} entregadores={ent} revisao={rev} />
+        )}
+        {aba === 'historico' && (
+          <HistoricoAberturas idEnt={idEnt} revisao={rev} ver={definirAbertura} />
+        )}
         {aba === 'troco' && (
           <RegistroTroco pendentes={dados.pendentes} atualizarCaixa={atualizar} />
         )}
@@ -401,6 +453,17 @@ export function CaixaDiario({ usuario }) {
           }}
         />
       )}
+      {edicao && (
+        <EditarAbertura
+          abertura={edicao}
+          sair={() => definirEdicao(null)}
+          pronto={() => {
+            definirEdicao(null);
+            atualizar();
+          }}
+        />
+      )}
+      {abertura && <DetalhesAbertura abertura={abertura} sair={() => definirAbertura(null)} />}
       {pre && (
         <Fechar
           previa={pre}

@@ -168,6 +168,16 @@ test('relatórios exportam e caixa diário registra diferença; logout revoga co
   await expect(falta).toContainText(/-R.*20,00/);
   await falta.getByRole('button', { name: 'Dar baixa', exact: true }).click();
   await expect(falta).toContainText('Baixado');
+  await page.getByRole('button', { name: 'Criar vale avulso', exact: true }).click();
+  await page.getByLabel('Entregador', { exact: false }).last().selectOption({ label: nome });
+  await page.getByLabel('Valor (R$)').fill('4');
+  await page.getByLabel('Descrição').fill('Adiantamento avulso');
+  await page.getByRole('button', { name: 'Salvar vale', exact: true }).click();
+  const avulso = page.getByRole('row').filter({ hasText: 'Adiantamento avulso' });
+  await expect(avulso).toContainText('Sim');
+  await avulso.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Baixar selecionados (1)', exact: true }).click();
+  await expect(avulso).toContainText('Baixado');
   await page.getByLabel('Mostrar vales').selectOption('pendentes');
   await expect(page.getByText('Nenhum vale pendente.')).toBeVisible();
   await page.getByRole('tab', { name: 'Fech. Concluídos', exact: true }).click();

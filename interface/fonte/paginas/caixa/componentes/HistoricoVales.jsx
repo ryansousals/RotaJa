@@ -1,14 +1,22 @@
 import { useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { api } from '../../../servicos/cliente-api.js';
 import { data, reais } from '../../../utilitarios/formatacao.js';
+import { hojeRel } from '../../../utilitarios/periodo-relatorio.js';
+import { CriarValeAvulso } from '../formularios/FormularioValeAvulso.jsx';
 import { cents } from '../utilitarios/centavos.js';
+import { BotaoCSV } from './BotaoCSV.jsx';
+import { Periodo } from './Periodo.jsx';
 
 // Vale e falta descontam do repasse (negativos); crédito soma (positivo).
 const valor = (v) => ((v.tp_val === 'CREDITO' ? 1 : -1) * cents(v.vlr_val)) / 100;
 
 // Pendente entra no repasse do entregador; a baixa pode ser dada a qualquer momento.
-export function HistoricoVales({ dia, idEnt, op, revisao }) {
-  const [mostrar, definirMostrar] = useState('dia'),
+export function HistoricoVales({ idEnt, op, entregadores, revisao }) {
+  const [mostrar, definirMostrar] = useState('periodo'),
+    [periodo, definirPeriodo] = useState({ inicio: hojeRel(), fim: hojeRel() }),
+    [marcados, definirMarcados] = useState([]),
+    [novo, definirNovo] = useState(false),
     [vales, definirVales] = useState(null),
     [erro, definirErro] = useState(''),
     [ocupado, definirOcupado] = useState(false),
@@ -16,8 +24,9 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
   useEffect(() => {
     let ativo = true;
     definirVales(null);
+    definirMarcados([]);
     const q = new URLSearchParams({
-      ...(mostrar === 'dia' ? { dia } : { pendentes: 'true' }),
+      ...(mostrar === 'periodo' ? periodo : { pendentes: 'true' }),
       ...(idEnt ? { id_ent: idEnt } : {}),
     });
     api('/vales?' + q)
@@ -32,11 +41,11 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
     return () => {
       ativo = false;
     };
-  }, [mostrar, dia, idEnt, rev, revisao]);
-  async function baixar(lista, baixado) {
+  }, [mostrar, periodo, idEnt, rev, revisao]);
+  async function baixar(ids, baixado) {
     definirOcupado(true);
     try {
-      await api('/vales/baixa', { ids: lista.map((v) => v.id_val), baixado }, 'PATCH');
+      await api('/vales/baixa', { ids, baixado }, 'PATCH');
       definirRev((x) => x + 1);
     } catch (e) {
       definirErro(e.message);
@@ -46,7 +55,11 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
   }
   const lista = vales ?? [],
     pendentes = lista.filter((v) => !v.dt_bx),
+    marcar = (ids, sim) =>
+      definirMarcados((m) => [...m.filter((x) => !ids.includes(x)), ...(sim ? ids : [])]),
     total = (l) => reais(l.reduce((s, v) => s + cents(valor(v)), 0) / 100);
+  const situacao = (v) => (v.dt_bx ? 'Baixado' : 'Pendente'),
+    avulso = (v) => (v.id_ab ? 'Não' : 'Sim');
   return (
     <>
       <div className="periodo-bar">
@@ -57,20 +70,41 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
             value={mostrar}
             onChange={(e) => definirMostrar(e.target.value)}
           >
-            <option value="dia">Lançados no dia</option>
+            <option value="periodo">Do período</option>
             <option value="pendentes">Pendentes de todos os dias</option>
           </select>
         </label>
+        {mostrar === 'periodo' && <Periodo valor={periodo} mudar={definirPeriodo} />}
+        {op && (
+          <button className="btn primario" onClick={() => definirNovo(true)}>
+            <Plus size={16} />
+            Criar vale avulso
+          </button>
+        )}
+        <BotaoCSV
+          nome="historico-vales"
+          cabecalho={['Entregador', 'Data', 'Motivo', 'Valor', 'Avulso', 'Situação']}
+          linhas={lista.map((v) => [
+            v.entregador.usuario.nom_usr,
+            data(v.dt_val),
+            v.obs_val,
+            reais(valor(v)),
+            avulso(v),
+            situacao(v),
+          ])}
+        />
+      </div>
+      <div className="periodo-bar">
         <div className="acoes">
           <span className="badge">Saldo: {total(lista)}</span>
           <span className="badge ambar">Pendente: {total(pendentes)}</span>
-          {op && pendentes.length > 1 && (
+          {op && pendentes.length > 0 && (
             <button
               className="btn compacto"
-              disabled={ocupado}
-              onClick={() => void baixar(pendentes, true)}
+              disabled={ocupado || !marcados.length}
+              onClick={() => void baixar(marcados, true)}
             >
-              Dar baixa nos {pendentes.length} pendentes
+              Baixar selecionados ({marcados.length})
             </button>
           )}
         </div>
@@ -84,11 +118,28 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
         <table>
           <thead>
             <tr>
+              {op && (
+                <th>
+                  <input
+                    type="checkbox"
+                    aria-label="Selecionar todos os pendentes"
+                    disabled={!pendentes.length}
+                    checked={!!pendentes.length && marcados.length === pendentes.length}
+                    onChange={(e) =>
+                      marcar(
+                        pendentes.map((v) => v.id_val),
+                        e.target.checked,
+                      )
+                    }
+                  />
+                </th>
+              )}
               {[
                 'Entregador',
-                'Lançado em',
+                'Data',
                 'Motivo',
                 'Valor',
+                'Avulso',
                 'Situação',
                 ...(op ? ['Ações'] : []),
               ].map((t) => (
@@ -99,6 +150,17 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
           <tbody>
             {lista.map((v) => (
               <tr key={v.id_val}>
+                {op && (
+                  <td>
+                    <input
+                      type="checkbox"
+                      aria-label={`Selecionar vale de ${v.entregador.usuario.nom_usr}`}
+                      disabled={!!v.dt_bx}
+                      checked={marcados.includes(v.id_val)}
+                      onChange={(e) => marcar([v.id_val], e.target.checked)}
+                    />
+                  </td>
+                )}
                 <td>
                   <strong>{v.entregador.usuario.nom_usr}</strong>
                 </td>
@@ -112,10 +174,9 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
                     {reais(valor(v))}
                   </strong>
                 </td>
+                <td>{avulso(v)}</td>
                 <td>
-                  <span className={'badge ' + (v.dt_bx ? 'verde' : 'ambar')}>
-                    {v.dt_bx ? 'Baixado' : 'Pendente'}
-                  </span>
+                  <span className={'badge ' + (v.dt_bx ? 'verde' : 'ambar')}>{situacao(v)}</span>
                   {v.dt_bx && (
                     <small className="celula-detalhe">
                       {data(v.dt_bx)} por {v.baixador.nom_usr}
@@ -127,7 +188,7 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
                     <button
                       className="btn compacto"
                       disabled={ocupado}
-                      onClick={() => void baixar([v], !v.dt_bx)}
+                      onClick={() => void baixar([v.id_val], !v.dt_bx)}
                     >
                       {v.dt_bx ? 'Reabrir' : 'Dar baixa'}
                     </button>
@@ -140,8 +201,18 @@ export function HistoricoVales({ dia, idEnt, op, revisao }) {
       </div>
       {vales && !lista.length && (
         <p className="aviso">
-          {mostrar === 'dia' ? 'Nenhum vale lançado nesta data.' : 'Nenhum vale pendente.'}
+          {mostrar === 'periodo' ? 'Nenhum vale neste período.' : 'Nenhum vale pendente.'}
         </p>
+      )}
+      {novo && (
+        <CriarValeAvulso
+          entregadores={entregadores}
+          sair={() => definirNovo(false)}
+          pronto={() => {
+            definirNovo(false);
+            definirRev((x) => x + 1);
+          }}
+        />
       )}
     </>
   );
